@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 버건디 둥근 사각 배경 -->
+  <rect width="512" height="512" rx="96" fill="#8a252c"/>
+
+  <!-- 웜화이트 굵은 핵심 선화 (16px 축소에서도 선이 남도록 stroke 24~28px) -->
+  <g fill="none" stroke="#fcfbf9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 십자가 -->
+    <path d="M256 46 V108 M228 70 H284" stroke-width="24"/>
+
+    <!-- 첨탑·종탑 -->
+    <path d="M256 108 Q242 142 206 158 H306 Q270 142 256 108 Z" stroke-width="22"/>
+    <path d="M220 158 V194 M292 158 V194" stroke-width="22"/>
+
+    <!-- 넓은 박공지붕 -->
+    <path d="M56 286 L256 186 L456 286" stroke-width="28"/>
+
+    <!-- 중앙 큰 반원 아치 창문 -->
+    <path d="M180 392 V328 A76 76 0 0 1 332 328 V392 Z" stroke-width="24"/>
+    <path d="M256 252 V392 M180 328 H332" stroke-width="20"/>
+
+    <!-- 발코니 곡선 & 기준선 (단일 연속 베지어 곡선) -->
+    <path d="M72 426 H124 C174 426 202 446 256 446 C310 446 338 426 388 426 H440" stroke-width="22"/>
+  </g>
+</svg>

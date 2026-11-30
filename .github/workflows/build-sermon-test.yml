@@ -306,14 +306,20 @@ jobs:
 
             <link
               rel="icon"
+              type="image/svg+xml"
+              href="@@ROOT@@assets/images/favicon.svg?v=4"
+            >
+
+            <link
+              rel="icon"
               type="image/png"
               sizes="512x512"
-              href="@@ROOT@@assets/images/favicon.png"
+              href="@@ROOT@@assets/images/favicon.png?v=4"
             >
 
             <link
               rel="apple-touch-icon"
-              href="@@ROOT@@assets/images/favicon.png"
+              href="@@ROOT@@assets/images/favicon.png?v=4"
             >
 
             <link
