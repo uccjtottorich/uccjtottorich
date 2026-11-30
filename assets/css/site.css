@@ -547,6 +547,7 @@ main {
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1.65;
+  text-wrap: balance;
 }
 
 .home-banner-nav {
@@ -665,13 +666,17 @@ main {
 
   .home-banner-caption {
     bottom: 26px;
-    width: calc(100% - 76px);
+    width: calc(100% - 24px);
   }
 
   .home-banner-caption span {
-    padding: 7px 14px;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: clamp(0.62rem, 2.95vw, 0.76rem);
+    letter-spacing: 0.04em;
+    line-height: 1.45;
+    text-wrap: balance;
   }
 
   .home-banner-dots {
