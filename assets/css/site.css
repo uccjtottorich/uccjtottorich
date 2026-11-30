@@ -2506,6 +2506,212 @@ body.facility-lightbox-open {
   }
 }
 
+body.seasonal-popup-open {
+  overflow: hidden;
+}
+
+.seasonal-popup {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.seasonal-popup[hidden] {
+  display: none;
+}
+
+.seasonal-popup-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(28, 26, 25, 0.72);
+  backdrop-filter: blur(5px);
+  animation: seasonalPopupFadeIn 220ms ease;
+}
+
+.seasonal-popup-dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border: 1px solid rgba(255, 253, 249, 0.78);
+  border-radius: 14px;
+  background: var(--card-surface);
+  box-shadow: 0 26px 80px rgba(28, 26, 25, 0.36);
+  animation: seasonalPopupSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seasonal-popup-close {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(46, 43, 42, 0.18);
+  border-radius: 999px;
+  color: var(--brand-ink);
+  background: rgba(255, 253, 249, 0.92);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(46, 43, 42, 0.14);
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.seasonal-popup-close:hover,
+.seasonal-popup-close:focus-visible {
+  color: var(--brand-primary);
+  background: #fff;
+}
+
+.seasonal-popup-close:focus-visible,
+.seasonal-popup-hide-today:focus-visible,
+.seasonal-popup-dismiss:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.seasonal-popup-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.seasonal-popup-media {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2eee4;
+}
+
+.seasonal-popup-media img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100vh - 108px);
+  max-height: calc(100dvh - 108px);
+  object-fit: contain;
+}
+
+.seasonal-popup-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid rgba(209, 202, 198, 0.65);
+  background: var(--card-surface);
+}
+
+.seasonal-popup-hide-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--brand-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.seasonal-popup-hide-today:hover,
+.seasonal-popup-hide-today:focus-visible {
+  color: var(--brand-ink);
+  background: var(--brand-surface);
+}
+
+.seasonal-popup-hide-today svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.seasonal-popup-dismiss {
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.seasonal-popup-dismiss:hover,
+.seasonal-popup-dismiss:focus-visible {
+  background: #6f1d23;
+}
+
+@keyframes seasonalPopupFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes seasonalPopupSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .seasonal-popup {
+    padding: 12px;
+  }
+
+  .seasonal-popup-dialog {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 12px;
+  }
+
+  .seasonal-popup-media img {
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+  }
+
+  .seasonal-popup-actions {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .seasonal-popup-hide-today {
+    font-size: 0.82rem;
+    padding: 6px 6px;
+  }
+
+  .seasonal-popup-dismiss {
+    font-size: 0.82rem;
+    padding: 6px 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

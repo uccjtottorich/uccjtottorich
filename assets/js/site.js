@@ -1,3 +1,11 @@
+const SITE_SCRIPT_SRC = document.currentScript?.src || "";
+const SEASONAL_POPUP_CONFIG = {
+  // ポップアップを非表示にする場合は false に変更してください
+  enabled: true,
+  storageKey: "tottori-christmas-2026-popup-hidden-date",
+  imageRelativePath: "../images/christmas-2026-flyer.jpg"
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("has-js");
 
@@ -559,4 +567,167 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  function initSeasonalPopup() {
+    if (!SEASONAL_POPUP_CONFIG.enabled) {
+      return;
+    }
+
+    const getLocalDateKey = () => {
+      const now = new Date();
+      const yearText = String(now.getFullYear());
+      const monthText = String(now.getMonth() + 1).padStart(2, "0");
+      const dayText = String(now.getDate()).padStart(2, "0");
+      return `${yearText}-${monthText}-${dayText}`;
+    };
+
+    try {
+      if (window.localStorage.getItem(SEASONAL_POPUP_CONFIG.storageKey) === getLocalDateKey()) {
+        return;
+      }
+    } catch (error) {
+      // Proceed even when localStorage is unavailable.
+    }
+
+    const scriptSrc =
+      SITE_SCRIPT_SRC ||
+      document.querySelector('script[src*="assets/js/site.js"]')?.src ||
+      "";
+    const imageUrl = scriptSrc
+      ? new URL(SEASONAL_POPUP_CONFIG.imageRelativePath, scriptSrc).href
+      : "/assets/images/christmas-2026-flyer.jpg";
+
+    const labelSets = {
+      ja: {
+        dialogLabel: "2026年クリスマス・元旦礼拝のご案内",
+        imageAlt:
+          "日本基督教団 鳥取教会 Christmas 2026 案内チラシ（12月20日 クリスマス礼拝 10:30〜、12月24日 キャンドルサービス 19:00〜、1月1日 元旦礼拝 11:00〜）",
+        hideToday: "今日は表示しない",
+        close: "閉じる",
+        closeAria: "案内ポップアップを閉じる"
+      },
+      ko: {
+        dialogLabel: "2026년 크리스마스·신년 예배 안내",
+        imageAlt:
+          "일본기독교단 돗토리교회 Christmas 2026 안내 전단지 (12월 20일 성탄 예배 10:30~, 12월 24일 촛불 예배 19:00~, 1월 1일 신년 예배 11:00~)",
+        hideToday: "오늘 하루 보지 않기",
+        close: "닫기",
+        closeAria: "안내 팝업 닫기"
+      },
+      en: {
+        dialogLabel: "Christmas 2026 & New Year's Worship Invitation",
+        imageAlt:
+          "Tottori Church Christmas 2026 flyer: Christmas Worship on Dec 20 at 10:30, Candlelight Service on Dec 24 at 19:00, New Year's Worship on Jan 1 at 11:00",
+        hideToday: "Don't show again today",
+        close: "Close",
+        closeAria: "Close announcement popup"
+      }
+    };
+    const labels = labelSets[document.documentElement.lang] || labelSets.ja;
+
+    const popup = document.createElement("div");
+    popup.className = "seasonal-popup";
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-modal", "true");
+    popup.setAttribute("aria-label", labels.dialogLabel);
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "seasonal-popup-backdrop";
+
+    const dialog = document.createElement("div");
+    dialog.className = "seasonal-popup-dialog";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "seasonal-popup-close";
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", labels.closeAria);
+    closeBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+    const media = document.createElement("div");
+    media.className = "seasonal-popup-media";
+
+    const flyerImg = document.createElement("img");
+    flyerImg.src = imageUrl;
+    flyerImg.alt = labels.imageAlt;
+    flyerImg.width = 724;
+    flyerImg.height = 1024;
+    flyerImg.decoding = "async";
+    media.append(flyerImg);
+
+    const actions = document.createElement("div");
+    actions.className = "seasonal-popup-actions";
+
+    const hideTodayBtn = document.createElement("button");
+    hideTodayBtn.className = "seasonal-popup-hide-today";
+    hideTodayBtn.type = "button";
+    hideTodayBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="m9 12 2 2 4-4"></path></svg>';
+    const hideTodayLabel = document.createElement("span");
+    hideTodayLabel.textContent = labels.hideToday;
+    hideTodayBtn.append(hideTodayLabel);
+
+    const dismissBtn = document.createElement("button");
+    dismissBtn.className = "seasonal-popup-dismiss";
+    dismissBtn.type = "button";
+    dismissBtn.textContent = labels.close;
+
+    actions.append(hideTodayBtn, dismissBtn);
+    dialog.append(closeBtn, media, actions);
+    popup.append(backdrop, dialog);
+
+    const previouslyFocused = document.activeElement;
+    const focusableElements = [closeBtn, hideTodayBtn, dismissBtn];
+
+    const handleKeydown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closePopup(false);
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const currentIndex = focusableElements.indexOf(document.activeElement);
+        event.preventDefault();
+
+        if (currentIndex === -1) {
+          closeBtn.focus();
+          return;
+        }
+
+        const step = event.shiftKey ? -1 : 1;
+        const nextIndex =
+          (currentIndex + step + focusableElements.length) % focusableElements.length;
+        focusableElements[nextIndex].focus();
+      }
+    };
+
+    function closePopup(hideForToday = false) {
+      if (hideForToday) {
+        try {
+          window.localStorage.setItem(SEASONAL_POPUP_CONFIG.storageKey, getLocalDateKey());
+        } catch (error) {
+          // Ignore storage write failures (e.g. private browsing restrictions).
+        }
+      }
+
+      popup.remove();
+      document.body.classList.remove("seasonal-popup-open");
+      document.removeEventListener("keydown", handleKeydown);
+      previouslyFocused?.focus?.();
+    }
+
+    backdrop.addEventListener("click", () => closePopup(false));
+    closeBtn.addEventListener("click", () => closePopup(false));
+    dismissBtn.addEventListener("click", () => closePopup(false));
+    hideTodayBtn.addEventListener("click", () => closePopup(true));
+    document.addEventListener("keydown", handleKeydown);
+
+    document.body.append(popup);
+    document.body.classList.add("seasonal-popup-open");
+    closeBtn.focus();
+  }
+
+  initSeasonalPopup();
 });
