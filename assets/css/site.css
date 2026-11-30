@@ -125,12 +125,10 @@ a {
 }
 
 .brand-logo {
-  width: 48px;
-  height: 48px;
-  border-radius: 999px;
-  border: 1px solid rgba(209, 202, 198, 0.7);
-  object-fit: cover;
-  box-shadow: 0 5px 16px rgba(46, 43, 42, 0.1);
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .brand-title {
@@ -2274,8 +2272,8 @@ body.facility-lightbox-open {
   }
 
   .brand-logo {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 
   .brand-link {
