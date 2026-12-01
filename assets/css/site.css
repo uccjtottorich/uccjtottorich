@@ -3283,6 +3283,10 @@ html.theme-christmas-accents .home-scripture-inner::before {
     width: 36px;
     height: 36px;
   }
+
+  html.theme-christmas .site-footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 960px) {
@@ -3347,6 +3351,10 @@ html.theme-christmas-accents .home-scripture-inner::before {
   .christmas-corner-scene {
     right: 8px;
     width: 102px;
+  }
+
+  html.theme-christmas .site-footer {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
