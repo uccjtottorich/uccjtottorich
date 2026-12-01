@@ -1351,6 +1351,156 @@ html[lang="ko"] .home-scripture p {
   margin-top: 18px;
 }
 
+.gathering-detail--flow .gathering-detail-inner {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.cs-flow-header p {
+  margin: 0;
+}
+
+.cs-flow-section {
+  display: grid;
+  gap: 14px;
+}
+
+.cs-flow-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--card-accent);
+  font-family: "Noto Serif JP", Georgia, serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.cs-flow-label::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.cs-flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.cs-flow-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(111, 101, 93, 0.16);
+  border-radius: 8px;
+  background: #fdfbf7;
+}
+
+.cs-flow-photo {
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+}
+
+.cs-flow-photo img {
+  min-height: 0;
+}
+
+.gathering-detail--flow:hover .cs-flow-photo.is-visible img {
+  transform: scale(1);
+  filter: none;
+}
+
+.gathering-detail--flow .cs-flow-step:hover .cs-flow-photo.is-visible img,
+.cs-flow-step:hover .cs-flow-photo img {
+  transform: scale(1.035);
+  filter: brightness(0.98);
+}
+
+.cs-flow-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cs-flow-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--card-accent);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.cs-flow-time {
+  color: var(--card-accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.cs-flow-step h3 {
+  margin: 0;
+  font-family: "Noto Serif JP", Georgia, serif;
+  font-size: 1.16rem;
+  letter-spacing: 0.04em;
+  color: var(--brand-ink);
+}
+
+.cs-flow-step p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.8;
+}
+
+.cs-flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(111, 101, 93, 0.22);
+  border-radius: 999px;
+  background: #f7f1e8;
+  color: var(--card-accent);
+  flex-shrink: 0;
+}
+
+.cs-flow-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cs-flow-footer .gathering-note {
+  margin-top: 0;
+}
+
+.cs-flow-footer > p:last-of-type {
+  margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  .cs-flow-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .cs-flow-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
 .profile-panel {
   display: grid;
   grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
