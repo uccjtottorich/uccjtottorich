@@ -3358,6 +3358,85 @@ html.theme-christmas-accents .home-scripture-inner::before {
   }
 }
 
+.christmas-santa-sleigh {
+  position: fixed;
+  top: clamp(88px, 13vh, 134px);
+  left: 0;
+  z-index: 61;
+  width: 176px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-220px, 0, 0);
+  filter: drop-shadow(0 5px 12px rgba(46, 43, 42, 0.16));
+  will-change: transform, opacity;
+}
+
+.christmas-santa-sleigh.is-paused {
+  display: none;
+}
+
+.christmas-santa-sleigh svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.christmas-santa-sleigh.is-flying {
+  animation: santaSleighFlight 9.5s cubic-bezier(0.32, 0.04, 0.68, 0.96) forwards;
+}
+
+.christmas-santa-sleigh .santa-sparkle {
+  animation: santaSparkleTwinkle 1.6s ease-in-out infinite;
+}
+
+.christmas-santa-sleigh .santa-rudolph-nose {
+  filter: drop-shadow(0 0 4px rgba(224, 62, 62, 0.85));
+}
+
+@keyframes santaSleighFlight {
+  0% {
+    opacity: 0;
+    transform: translate3d(-220px, 14px, 0) rotate(-3deg);
+  }
+  8% {
+    opacity: 0.96;
+  }
+  25% {
+    transform: translate3d(26vw, -10px, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(52vw, 6px, 0) rotate(1.5deg);
+  }
+  75% {
+    transform: translate3d(78vw, -8px, 0) rotate(-1deg);
+  }
+  92% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100vw + 60px), -18px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes santaSparkleTwinkle {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .christmas-santa-sleigh {
+    width: 124px;
+    top: 82px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

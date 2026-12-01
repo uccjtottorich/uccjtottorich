@@ -17,6 +17,7 @@ const SEASONAL_CHRISTMAS_CONFIG = {
   enableSnowAccumulation: true,
   enableSnowSweep: true,
   enableCornerScene: true,
+  enableCsSantaSleigh: true,
   enableSubtleAccents: true
 };
 
@@ -1691,6 +1692,158 @@ document.addEventListener("DOMContentLoaded", () => {
       }, delay);
     }
 
+    function createChurchSchoolSantaController() {
+      const csSection = document.getElementById("church-school");
+      if (!csSection || !SEASONAL_CHRISTMAS_CONFIG.enableCsSantaSleigh) {
+        return null;
+      }
+
+      const sleigh = document.createElement("div");
+      sleigh.className = "christmas-santa-sleigh";
+      sleigh.setAttribute("aria-hidden", "true");
+      sleigh.innerHTML = `
+        <svg viewBox="0 0 260 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Trailing gold starlight dust -->
+          <g class="santa-sparkle" fill="#d8c27d">
+            <path d="M18 52 L19.4 55.6 L23 57 L19.4 58.4 L18 62 L16.6 58.4 L13 57 L16.6 55.6 Z"/>
+            <path d="M38 42 L39 44.5 L41.5 45.5 L39 46.5 L38 49 L37 46.5 L34.5 45.5 L37 44.5 Z" opacity="0.88"/>
+            <path d="M50 61 L50.9 63.1 L53 64 L50.9 64.9 L50 67 L49.1 64.9 L47 64 L49.1 63.1 Z" opacity="0.8"/>
+            <circle cx="29" cy="49" r="1.4" opacity="0.72"/>
+            <circle cx="44" cy="54" r="1.2" opacity="0.65"/>
+            <circle cx="10" cy="60" r="1.1" opacity="0.55"/>
+          </g>
+
+          <!-- Reins connecting sleigh to reindeer -->
+          <path d="M116 47 Q154 55 186 46" stroke="#c8ad64" stroke-width="0.9" stroke-dasharray="2 1" opacity="0.8"/>
+          <path d="M116 48 Q174 58 232 45" stroke="#c8ad64" stroke-width="0.95" opacity="0.85"/>
+
+          <!-- Gift Sack -->
+          <path d="M68 49 C64 40 69 32 77 32 C84 32 88 38 87 49 Z" fill="#1d4431" stroke="#cfb879" stroke-width="0.9"/>
+          <path d="M74 32 Q77 29 80 32" stroke="#d8c27d" stroke-width="1.2" stroke-linecap="round"/>
+
+          <!-- Santa -->
+          <circle cx="103" cy="34" r="5" fill="#f7dfd0"/>
+          <!-- Santa Beard -->
+          <path d="M100 35.5 Q104 43 108.5 36.5 Q105 39 100 35.5 Z" fill="#ffffff"/>
+          <!-- Santa Hat & Pom-pom -->
+          <path d="M97.5 32.5 Q101 23 111 26 L106.5 32.5 Z" fill="#8a252c"/>
+          <rect x="97" y="31.5" width="10.5" height="2.4" rx="1.2" fill="#ffffff"/>
+          <circle cx="111.5" cy="26.5" r="2" fill="#ffffff"/>
+          <!-- Santa Coat & Arm -->
+          <path d="M93 50 C93 40 98 37 104 37 C109 37 112 42 111 50 Z" fill="#8a252c" stroke="#f7f1e8" stroke-width="0.8"/>
+          <path d="M106 42 L116 47" stroke="#8a252c" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Sleigh Body & Gold Runners -->
+          <path d="M60 44 C62 56 72 64 90 64 L118 64 C126 64 130 57 128 49 C125 51 121 51 117 48 L88 49 C78 49 69 44 60 44 Z" fill="#8a252c" stroke="#d8c27d" stroke-width="1.15" stroke-linejoin="round"/>
+          <path d="M66 53 Q95 57 123 53" stroke="#d8c27d" stroke-width="0.85" opacity="0.8"/>
+          <path d="M55 68 Q62 72 72 72 L124 72 C133 72 138 67 135 61 C133 64 130 66 125 66" stroke="#d5be7d" stroke-width="2" stroke-linecap="round"/>
+          <line x1="80" y1="64" x2="78" y2="72" stroke="#d5be7d" stroke-width="1.6"/>
+          <line x1="112" y1="64" x2="114" y2="72" stroke="#d5be7d" stroke-width="1.6"/>
+
+          <!-- Back Reindeer (subtle darker silhouette for depth) -->
+          <g transform="translate(-36, 4)" opacity="0.9">
+            <path d="M198 48 C202 44 214 43 221 47 L229 36 C231 33 235 33 238 35 L244 37 C246 38 245 41 242 42 L234 42 L226 52 C222 55 210 56 202 53 Z" fill="#4f3325"/>
+            <path d="M224 52 L236 62 M219 53 L226 64 M205 53 L194 63 M201 51 L188 59" stroke="#4f3325" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M233 34 L229 25 M233 30 L236 26 M236 34 L239 27" stroke="#c8b06d" stroke-width="1.15" stroke-linecap="round"/>
+          </g>
+
+          <!-- Lead Reindeer (Rudolph) -->
+          <g>
+            <!-- Tail -->
+            <path d="M196 47 Q190 45 191 42" stroke="#624130" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Body, Neck & Head -->
+            <path d="M196 48 C201 43 214 42 222 46 L231 34 C233 31 238 31 241 33 L249 36 C251 37 250 41 246 41.5 L237 41.5 L228 52 C223 55 209 56 200 53 Z" fill="#624130" stroke="#c8b06d" stroke-width="0.7" stroke-linejoin="round"/>
+            <!-- Galloping Legs -->
+            <path d="M225 52 L239 62 M220 53 L228 65 M204 53 L192 64 M200 51 L185 59" stroke="#624130" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Gold Antlers -->
+            <path d="M235 32 L231 22 M235 28 L238 24 M239 32 L242 23 M239 27 L244 25" stroke="#d8c27d" stroke-width="1.25" stroke-linecap="round"/>
+            <!-- Gold Collar & Bell -->
+            <path d="M226 42 Q231 45 234 43" stroke="#d8c27d" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="231" cy="46" r="1.4" fill="#f3d889"/>
+            <!-- Glowing Red Nose -->
+            <circle class="santa-rudolph-nose" cx="250" cy="38.5" r="2.1" fill="#e03e3e"/>
+          </g>
+        </svg>
+      `;
+      document.body.append(sleigh);
+
+      let isCsVisible = window.location.hash === "#church-school";
+      let flightTimerId = null;
+      let finishTimerId = null;
+
+      const clearFlightTimers = () => {
+        if (flightTimerId !== null) {
+          window.clearTimeout(flightTimerId);
+          flightTimerId = null;
+        }
+        if (finishTimerId !== null) {
+          window.clearTimeout(finishTimerId);
+          finishTimerId = null;
+        }
+      };
+
+      const stop = () => {
+        clearFlightTimers();
+        sleigh.classList.remove("is-flying");
+      };
+
+      const scheduleFlight = (delayMs) => {
+        if (isPaused || document.hidden || !isCsVisible) {
+          return;
+        }
+
+        clearFlightTimers();
+        flightTimerId = window.setTimeout(() => {
+          if (isPaused || document.hidden || !isCsVisible) {
+            return;
+          }
+
+          sleigh.classList.remove("is-flying");
+          void sleigh.offsetWidth;
+          sleigh.classList.add("is-flying");
+
+          finishTimerId = window.setTimeout(() => {
+            sleigh.classList.remove("is-flying");
+            if (isCsVisible && !isPaused && !document.hidden) {
+              scheduleFlight(16000 + Math.random() * 8000);
+            }
+          }, 9700);
+        }, delayMs);
+      };
+
+      const sync = () => {
+        sleigh.classList.toggle("is-paused", isPaused);
+        if (isPaused || document.hidden || !isCsVisible) {
+          stop();
+        } else if (!sleigh.classList.contains("is-flying") && flightTimerId === null) {
+          scheduleFlight(700);
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            isCsVisible = entry.isIntersecting;
+            if (isCsVisible) {
+              if (!isPaused && !document.hidden && !sleigh.classList.contains("is-flying") && flightTimerId === null) {
+                scheduleFlight(700);
+              }
+            } else {
+              stop();
+            }
+          },
+          { threshold: 0.25 }
+        );
+        observer.observe(csSection);
+      }
+
+      return { sync, stop };
+    }
+
+    const santaController = createChurchSchoolSantaController();
+
     function syncSnowState() {
       canvas.classList.toggle("is-paused", isPaused);
       cornerScene?.classList.toggle("is-paused", isPaused);
@@ -1705,12 +1858,16 @@ document.addEventListener("DOMContentLoaded", () => {
           rafId = null;
         }
         clearStarTimers();
+        santaController?.sync();
         puffParticles.length = 0;
         ctx.clearRect(0, 0, width, height);
       } else if (!document.hidden && rafId === null) {
         lastTimestamp = 0;
         rafId = window.requestAnimationFrame(renderFrame);
         scheduleBethlehemStar(true);
+        santaController?.sync();
+      } else {
+        santaController?.sync();
       }
     }
 
@@ -1791,10 +1948,12 @@ document.addEventListener("DOMContentLoaded", () => {
           rafId = null;
         }
         clearStarTimers();
+        santaController?.stop();
       } else if (!isPaused && rafId === null) {
         lastTimestamp = 0;
         rafId = window.requestAnimationFrame(renderFrame);
         scheduleBethlehemStar(true);
+        santaController?.sync();
       }
     });
 
