@@ -936,10 +936,18 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleBtn.type = "button";
     toggleBtn.className = "christmas-snow-toggle";
     toggleBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><path d="m17 7-5 5-5-5"></path><path d="m7 17 5-5 5 5"></path></svg>';
-    const toggleLabel = document.createElement("span");
-    toggleLabel.textContent = labels.short;
-    toggleBtn.append(toggleLabel);
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<line x1="12" y1="3" x2="12" y2="21"></line>' +
+      '<line x1="4.2" y1="7.5" x2="19.8" y2="16.5"></line>' +
+      '<line x1="19.8" y1="7.5" x2="4.2" y2="16.5"></line>' +
+      '<polyline points="9.5 5.2 12 7.4 14.5 5.2"></polyline>' +
+      '<polyline points="9.5 18.8 12 16.6 14.5 18.8"></polyline>' +
+      '<polyline points="5.2 10.6 7.8 9.6 7.3 6.8"></polyline>' +
+      '<polyline points="18.8 13.4 16.2 14.4 16.7 17.2"></polyline>' +
+      '<polyline points="16.7 6.8 16.2 9.6 18.8 10.6"></polyline>' +
+      '<polyline points="7.3 17.2 7.8 14.4 5.2 13.4"></polyline>' +
+      '<line class="christmas-snow-slash" x1="4.5" y1="19.5" x2="19.5" y2="4.5"></line>' +
+      "</svg>";
 
     function createChristmasCornerScene() {
       const scene = document.createElement("div");
@@ -1147,9 +1155,30 @@ document.addEventListener("DOMContentLoaded", () => {
       : null;
 
     if (cornerScene) {
-      document.body.append(cornerScene, canvas, toggleBtn);
+      document.body.append(cornerScene, canvas);
     } else {
-      document.body.append(canvas, toggleBtn);
+      document.body.append(canvas);
+    }
+
+    const headerInner = document.querySelector(".site-header .header-inner");
+    const headerLangSwitcher = headerInner?.querySelector(".language-switcher");
+    const headerMenuBtn = headerInner?.querySelector(".menu-button");
+
+    if (headerInner && (headerLangSwitcher || headerMenuBtn)) {
+      const controlsGroup = document.createElement("div");
+      controlsGroup.className = "christmas-header-controls";
+      const anchor = headerLangSwitcher || headerMenuBtn;
+      headerInner.insertBefore(controlsGroup, anchor);
+      if (headerLangSwitcher) {
+        controlsGroup.append(headerLangSwitcher);
+      }
+      toggleBtn.classList.add("christmas-snow-toggle--header");
+      controlsGroup.append(toggleBtn);
+      if (headerMenuBtn) {
+        controlsGroup.append(headerMenuBtn);
+      }
+    } else {
+      document.body.append(toggleBtn);
     }
 
     let width = 0;
