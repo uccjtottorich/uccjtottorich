@@ -552,7 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (menuButton && mobileNav) {
-    const desktopBreakpoint = 921;
+    const desktopBreakpoint = 981;
     let mobileMenuOpenedAt = 0;
     const closeMobileMenu = () => {
       mobileMenuOpenedAt = 0;
