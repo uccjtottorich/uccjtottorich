@@ -6,8 +6,60 @@ const SEASONAL_POPUP_CONFIG = {
   imageRelativePath: "../images/christmas-2026-flyer.jpg"
 };
 
+const SEASONAL_CHRISTMAS_CONFIG = {
+  // クリスマス演出をすべてオフにして通常表示に戻す場合は false に変更してください
+  enabled: true,
+  // 例: "2026-12-26" を指定するとその日 00:00 以降に自動で通常表示に戻ります（null で手動管理）
+  autoDisableAfter: null,
+  artworkRelativePath: "../images/christmas-2026-card.jpg",
+  enableHeroSlide: true,
+  enableSnowfall: true,
+  enableSnowAccumulation: true,
+  enableSnowSweep: true,
+  enableCornerScene: true,
+  enableSubtleAccents: true
+};
+
+function getSiteAssetUrl(relativePath, fallbackUrl) {
+  const scriptSrc =
+    SITE_SCRIPT_SRC ||
+    document.querySelector('script[src*="assets/js/site.js"]')?.src ||
+    "";
+  return scriptSrc ? new URL(relativePath, scriptSrc).href : fallbackUrl;
+}
+
+function getLocalDateKey(date = new Date()) {
+  const yearText = String(date.getFullYear());
+  const monthText = String(date.getMonth() + 1).padStart(2, "0");
+  const dayText = String(date.getDate()).padStart(2, "0");
+  return `${yearText}-${monthText}-${dayText}`;
+}
+
+function isChristmasThemeActive() {
+  if (!SEASONAL_CHRISTMAS_CONFIG.enabled) {
+    return false;
+  }
+
+  const cutoff = SEASONAL_CHRISTMAS_CONFIG.autoDisableAfter;
+  if (typeof cutoff === "string" && /^\d{4}-\d{2}-\d{2}$/.test(cutoff)) {
+    if (getLocalDateKey() >= cutoff) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.classList.add("has-js");
+  const christmasActive = isChristmasThemeActive();
+
+  if (christmasActive) {
+    document.documentElement.classList.add("theme-christmas");
+    if (SEASONAL_CHRISTMAS_CONFIG.enableSubtleAccents) {
+      document.documentElement.classList.add("theme-christmas-accents");
+    }
+  }
 
   const year = document.querySelector("[data-current-year]");
   const menuButton = document.querySelector("[data-menu-button]");
@@ -156,13 +208,140 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function injectChristmasHeroSlide(gallery) {
+    if (!christmasActive || !SEASONAL_CHRISTMAS_CONFIG.enableHeroSlide || !gallery) {
+      return;
+    }
+
+    const lang = document.documentElement.lang || "ja";
+    const copySets = {
+      ja: {
+        eyebrow: "Advent & Christmas",
+        lines: [
+          "「いと高きところには栄光、神にあれ、",
+          "地には平和、御心に適う人にあれ。」"
+        ],
+        cite: "ルカによる福音書 2章14節（新共同訳）",
+        imgAlt: "Merry Christmas TOTTORI CHURCH — 日本基督教団 鳥取教会イラスト"
+      },
+      ko: {
+        eyebrow: "Advent & Christmas",
+        lines: [
+          "“지극히 높은 곳에서는 하나님께 영광이요,",
+          "땅에서는 주님께서 기뻐하시는 사람들에게 평화로다.”"
+        ],
+        cite: "누가복음 2장 14절 (새번역)",
+        imgAlt: "Merry Christmas TOTTORI CHURCH — 일본기독교단 돗토리교회 일러스트"
+      },
+      en: {
+        eyebrow: "Advent & Christmas",
+        lines: [
+          "“Glory to God in the highest heaven,",
+          "and on earth peace to those on whom his favor rests.”"
+        ],
+        cite: "Luke 2:14 (NIV)",
+        imgAlt: "Merry Christmas TOTTORI CHURCH — Tottori Church illustration"
+      }
+    };
+    const copy = copySets[lang] || copySets.ja;
+    const artworkUrl = getSiteAssetUrl(
+      SEASONAL_CHRISTMAS_CONFIG.artworkRelativePath,
+      "/assets/images/christmas-2026-card.jpg"
+    );
+    const starSvg =
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 14.3 9.7 22.5 12 14.3 14.3 12 22.5 9.7 14.3 1.5 12 9.7 9.7Z"/></svg>';
+
+    gallery.querySelectorAll(".home-banner-slide.is-active").forEach((existing) => {
+      existing.classList.remove("is-active");
+    });
+
+    const slide = document.createElement("div");
+    slide.className = "home-banner-slide home-banner-slide--christmas is-active";
+
+    const inner = document.createElement("div");
+    inner.className = "christmas-slide-inner";
+
+    const artworkWrap = document.createElement("div");
+    artworkWrap.className = "christmas-slide-artwork";
+    const artworkImg = document.createElement("img");
+    artworkImg.src = artworkUrl;
+    artworkImg.alt = copy.imgAlt;
+    artworkImg.width = 1024;
+    artworkImg.height = 685;
+    artworkImg.setAttribute("fetchpriority", "high");
+    artworkImg.decoding = "async";
+    artworkWrap.append(artworkImg);
+
+    const verseWrap = document.createElement("div");
+    verseWrap.className = "christmas-slide-verse";
+
+    const topOrnament = document.createElement("div");
+    topOrnament.className = "christmas-slide-ornament";
+    topOrnament.setAttribute("aria-hidden", "true");
+    topOrnament.innerHTML = `<span class="christmas-slide-line"></span><span class="christmas-slide-ornament-star">${starSvg}</span><span class="christmas-slide-line"></span>`;
+
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "christmas-slide-eyebrow";
+    eyebrow.textContent = copy.eyebrow;
+
+    const quote = document.createElement("blockquote");
+    quote.className = "christmas-slide-quote";
+    const quoteParagraph = document.createElement("p");
+    copy.lines.forEach((line, index) => {
+      if (index > 0) {
+        quoteParagraph.append(document.createElement("br"));
+      }
+      quoteParagraph.append(document.createTextNode(line));
+    });
+    const quoteCite = document.createElement("cite");
+    quoteCite.textContent = copy.cite;
+    quote.append(quoteParagraph, quoteCite);
+
+    const bottomOrnament = document.createElement("div");
+    bottomOrnament.className = "christmas-slide-ornament christmas-slide-ornament--bottom";
+    bottomOrnament.setAttribute("aria-hidden", "true");
+    bottomOrnament.innerHTML = '<span class="christmas-slide-line"></span>';
+
+    verseWrap.append(topOrnament, eyebrow, quote, bottomOrnament);
+    inner.append(artworkWrap, verseWrap);
+
+    const starPositions = [
+      "christmas-slide-star--1",
+      "christmas-slide-star--2",
+      "christmas-slide-star--3",
+      "christmas-slide-star--4"
+    ];
+    starPositions.forEach((posClass) => {
+      const star = document.createElement("span");
+      star.className = `christmas-slide-star ${posClass}`;
+      star.setAttribute("aria-hidden", "true");
+      star.innerHTML = starSvg;
+      slide.append(star);
+    });
+
+    slide.append(inner);
+    gallery.prepend(slide);
+  }
+
   if (homeGallery) {
+    injectChristmasHeroSlide(homeGallery);
+
     const slides = Array.from(homeGallery.querySelectorAll(".home-banner-slide"));
     let activeSlide = slides.findIndex((slide) => slide.classList.contains("is-active"));
 
     if (activeSlide < 0) {
       activeSlide = 0;
     }
+
+    function syncBannerThemeState() {
+      const current = slides[activeSlide];
+      homeGallery.classList.toggle(
+        "is-christmas-slide-active",
+        Boolean(current && current.classList.contains("home-banner-slide--christmas"))
+      );
+    }
+
+    syncBannerThemeState();
 
     const galleryLabelSets = {
       ja: {
@@ -280,6 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
         slides[nextSlide].classList.add("is-active");
 
         activeSlide = nextSlide;
+        syncBannerThemeState();
         updateDots();
         preloadSlide(activeSlide + direction);
 
@@ -573,14 +753,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const getLocalDateKey = () => {
-      const now = new Date();
-      const yearText = String(now.getFullYear());
-      const monthText = String(now.getMonth() + 1).padStart(2, "0");
-      const dayText = String(now.getDate()).padStart(2, "0");
-      return `${yearText}-${monthText}-${dayText}`;
-    };
-
     try {
       if (window.localStorage.getItem(SEASONAL_POPUP_CONFIG.storageKey) === getLocalDateKey()) {
         return;
@@ -589,13 +761,10 @@ document.addEventListener("DOMContentLoaded", () => {
       // Proceed even when localStorage is unavailable.
     }
 
-    const scriptSrc =
-      SITE_SCRIPT_SRC ||
-      document.querySelector('script[src*="assets/js/site.js"]')?.src ||
-      "";
-    const imageUrl = scriptSrc
-      ? new URL(SEASONAL_POPUP_CONFIG.imageRelativePath, scriptSrc).href
-      : "/assets/images/christmas-2026-flyer.jpg";
+    const imageUrl = getSiteAssetUrl(
+      SEASONAL_POPUP_CONFIG.imageRelativePath,
+      "/assets/images/christmas-2026-flyer.jpg"
+    );
 
     const labelSets = {
       ja: {
@@ -729,5 +898,883 @@ document.addEventListener("DOMContentLoaded", () => {
     closeBtn.focus();
   }
 
+  function initChristmasSnow() {
+    if (!christmasActive || !SEASONAL_CHRISTMAS_CONFIG.enableSnowfall) {
+      return;
+    }
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotionQuery.matches) {
+      return;
+    }
+
+    const lang = document.documentElement.lang || "ja";
+    const labelSets = {
+      ja: { on: "雪を降らせる", off: "雪を止める", short: "雪" },
+      ko: { on: "눈 내리기", off: "눈 멈추기", short: "눈" },
+      en: { on: "Turn snow on", off: "Pause snow", short: "Snow" }
+    };
+    const labels = labelSets[lang] || labelSets.ja;
+    const pauseStorageKey = "tottori-christmas-snow-paused";
+
+    let isPaused = false;
+    try {
+      isPaused = window.sessionStorage.getItem(pauseStorageKey) === "1";
+    } catch (error) {
+      isPaused = false;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "christmas-snow-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      return;
+    }
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "christmas-snow-toggle";
+    toggleBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><path d="m17 7-5 5-5-5"></path><path d="m7 17 5-5 5 5"></path></svg>';
+    const toggleLabel = document.createElement("span");
+    toggleLabel.textContent = labels.short;
+    toggleBtn.append(toggleLabel);
+
+    function createChristmasCornerScene() {
+      const scene = document.createElement("div");
+      scene.className = "christmas-corner-scene";
+      scene.setAttribute("aria-hidden", "true");
+      scene.innerHTML = `
+        <svg viewBox="0 -34 220 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bethlehem-star-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8df" stop-opacity="0.95"/>
+              <stop offset="38%" stop-color="#f2ce72" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#f2ce72" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="tree-light-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff7d1" stop-opacity="0.95"/>
+              <stop offset="42%" stop-color="#ffd06b" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#ffd06b" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Star of Bethlehem (appears randomly above and to the right of the church) -->
+          <g class="scene-bethlehem-star">
+            <circle cx="178" cy="-15" r="17" fill="url(#bethlehem-star-halo)"/>
+            <g class="scene-bethlehem-star-core">
+              <!-- Diagonal secondary rays -->
+              <path d="M178 -15 L172.5 -20.5 L178 -16.3 L183.5 -20.5 L179.3 -15 L183.5 -9.5 L178 -13.7 L172.5 -9.5 L176.7 -15 Z" fill="#f7df97" opacity="0.88"/>
+              <!-- Main 4-point star with longer downward beam -->
+              <path d="M178 -28 L180.1 -17.1 L190 -15 L180.1 -12.9 L178 0 L175.9 -12.9 L166 -15 L175.9 -17.1 Z" fill="#fce8a6" stroke="#b99038" stroke-width="0.55" stroke-linejoin="round"/>
+              <circle cx="178" cy="-15" r="2.1" fill="#fffdf4"/>
+            </g>
+          </g>
+
+          <!-- Left Christmas Tree -->
+          <rect x="39" y="96" width="6" height="14" rx="1" fill="#5e4332"/>
+          <path d="M16 98 Q42 93 68 98 L56 75 Q42 72 28 75 Z" fill="#173a29" stroke="#bfa768" stroke-width="1"/>
+          <path d="M21 81 Q42 77 63 81 L52 57 Q42 54 32 57 Z" fill="#1b4330" stroke="#bfa768" stroke-width="1"/>
+          <path d="M26 63 Q42 59 58 63 L42 36 Z" fill="#1f4c36" stroke="#cfb879" stroke-width="1"/>
+
+          <!-- Garland & Twinkling Tree Illumination -->
+          <path d="M31 57 Q42 63 53 58" stroke="rgba(222, 198, 126, 0.44)" stroke-width="0.65" stroke-linecap="round"/>
+          <path d="M25 75 Q42 82 59 76" stroke="rgba(222, 198, 126, 0.44)" stroke-width="0.65" stroke-linecap="round"/>
+          <path d="M20 93 Q42 99 64 94" stroke="rgba(222, 198, 126, 0.38)" stroke-width="0.65" stroke-linecap="round"/>
+
+          <!-- Tree Topper Star with Warm Halo -->
+          <g class="scene-tree-light scene-tree-light--g1">
+            <circle class="scene-tree-light-halo" cx="42" cy="33" r="6.5" fill="url(#tree-light-halo)"/>
+            <path d="M42 27.5 L43.4 31.6 L47.5 33 L43.4 34.4 L42 38.5 L40.6 34.4 L36.5 33 L40.6 31.6 Z" fill="#f7df94"/>
+          </g>
+
+          <!-- Illumination Bulbs on Left Tree -->
+          <g class="scene-tree-light scene-tree-light--g2">
+            <circle class="scene-tree-light-halo" cx="37" cy="52" r="3.6" fill="url(#tree-light-halo)"/>
+            <circle cx="37" cy="52" r="1.35" fill="#fff7d6"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g3">
+            <circle class="scene-tree-light-halo" cx="48" cy="57" r="3.6" fill="url(#tree-light-halo)"/>
+            <circle cx="48" cy="57" r="1.3" fill="#ffd173"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g4">
+            <circle class="scene-tree-light-halo" cx="32" cy="70" r="3.8" fill="url(#tree-light-halo)"/>
+            <circle cx="32" cy="70" r="1.35" fill="#ffd173"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g1">
+            <circle class="scene-tree-light-halo" cx="43" cy="68" r="3.6" fill="url(#tree-light-halo)"/>
+            <circle cx="43" cy="68" r="1.35" fill="#f58b82"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g2">
+            <circle class="scene-tree-light-halo" cx="53" cy="75" r="3.6" fill="url(#tree-light-halo)"/>
+            <circle cx="53" cy="75" r="1.3" fill="#fff7d6"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g3">
+            <circle class="scene-tree-light-halo" cx="27" cy="90" r="3.8" fill="url(#tree-light-halo)"/>
+            <circle cx="27" cy="90" r="1.35" fill="#fff7d6"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g4">
+            <circle class="scene-tree-light-halo" cx="40" cy="87" r="3.8" fill="url(#tree-light-halo)"/>
+            <circle cx="40" cy="87" r="1.35" fill="#f58b82"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g1">
+            <circle class="scene-tree-light-halo" cx="54" cy="91" r="3.8" fill="url(#tree-light-halo)"/>
+            <circle cx="54" cy="91" r="1.35" fill="#ffd173"/>
+          </g>
+
+          <!-- Natural 2-Stage Snow on Left Tree (branch tufts) -->
+          <g class="scene-snow-thin" fill="#f8fbff" stroke="rgba(154, 178, 200, 0.52)" stroke-width="0.65">
+            <path d="M39.5 41.5 Q42 36.8 44.5 41.5 Q42 42.6 39.5 41.5 Z"/>
+            <path d="M26.5 62.5 Q29.5 58.2 33 61.5 Q30 63.8 26.5 62.5 Z"/>
+            <path d="M51 61.5 Q54.5 58.2 57.5 62.5 Q54 63.8 51 61.5 Z"/>
+            <path d="M21 80.5 Q24.8 76.2 29.2 79.4 Q25.2 81.8 21 80.5 Z"/>
+            <path d="M54.8 79.4 Q59.2 76.2 63 80.5 Q58.8 81.8 54.8 79.4 Z"/>
+            <path d="M16 97.5 Q20 93.2 24.5 96.4 Q20.5 98.8 16 97.5 Z"/>
+            <path d="M59.5 96.4 Q64 93.2 68 97.5 Q63.5 98.8 59.5 96.4 Z"/>
+          </g>
+          <g class="scene-snow-thick" fill="#ffffff" stroke="rgba(154, 178, 200, 0.56)" stroke-width="0.72">
+            <path d="M36 47.5 Q39 42.5 42 36.8 Q45 42.5 48 47.5 Q45 49 42 47.8 Q39 49 36 47.5 Z"/>
+            <path d="M26 62.8 Q31.5 57.5 37.5 61.2 Q32.5 64.5 26 62.8 Z"/>
+            <path d="M46.5 61.2 Q52.5 57.5 58 62.8 Q51.5 64.5 46.5 61.2 Z"/>
+            <path d="M20.5 80.8 Q27 75.2 34.5 79.4 Q28 82.8 20.5 80.8 Z"/>
+            <path d="M49.5 79.4 Q57 75.2 63.5 80.8 Q56 82.8 49.5 79.4 Z"/>
+            <path d="M15.5 97.8 Q22.5 92.2 30 96.2 Q23 99.6 15.5 97.8 Z"/>
+            <path d="M54 96.2 Q61.5 92.2 68.5 97.8 Q61 99.6 54 96.2 Z"/>
+          </g>
+
+          <!-- Small Right Pine Tree -->
+          <rect x="201" y="100" width="4" height="10" rx="0.8" fill="#5e4332"/>
+          <path d="M191 101 Q203 98 215 101 L208 84 L198 84 Z" fill="#173a29" stroke="#bfa768" stroke-width="0.9"/>
+          <path d="M194 87 Q203 85 212 87 L203 68 Z" fill="#1d4632" stroke="#cfb879" stroke-width="0.9"/>
+          <!-- Small Tree Illumination -->
+          <g class="scene-tree-light scene-tree-light--g3">
+            <circle class="scene-tree-light-halo" cx="203" cy="77" r="3.1" fill="url(#tree-light-halo)"/>
+            <circle cx="203" cy="77" r="1.15" fill="#fff7d6"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g2">
+            <circle class="scene-tree-light-halo" cx="198" cy="92" r="3.1" fill="url(#tree-light-halo)"/>
+            <circle cx="198" cy="92" r="1.15" fill="#ffd173"/>
+          </g>
+          <g class="scene-tree-light scene-tree-light--g4">
+            <circle class="scene-tree-light-halo" cx="208" cy="94" r="3.1" fill="url(#tree-light-halo)"/>
+            <circle cx="208" cy="94" r="1.15" fill="#f58b82"/>
+          </g>
+          <!-- Natural Snow on Small Right Tree -->
+          <g class="scene-snow-thin" fill="#f8fbff" stroke="rgba(154, 178, 200, 0.52)" stroke-width="0.6">
+            <path d="M200.8 73 Q203 68.5 205.2 73 Q203 74.2 200.8 73 Z"/>
+            <path d="M191 100.5 Q193.8 97.5 196.8 99.6 Q194 101.6 191 100.5 Z"/>
+            <path d="M209.2 99.6 Q212.2 97.5 215 100.5 Q212 101.6 209.2 99.6 Z"/>
+          </g>
+          <g class="scene-snow-thick" fill="#ffffff" stroke="rgba(154, 178, 200, 0.56)" stroke-width="0.65">
+            <path d="M199 76.5 Q201 72.2 203 68.5 Q205 72.2 207 76.5 Q204.5 78 203 77 Q201.5 78 199 76.5 Z"/>
+            <path d="M194 86.8 Q197 83.2 200 85.8 Q197 88 194 86.8 Z"/>
+            <path d="M206 85.8 Q209 83.2 212 86.8 Q209 88 206 85.8 Z"/>
+          </g>
+
+          <!-- Tottori Church Miniature -->
+          <!-- Steeple & Cross -->
+          <line x1="134" y1="1.5" x2="134" y2="10" stroke="#d5be7d" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="130.5" y1="4.8" x2="137.5" y2="4.8" stroke="#d5be7d" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Steeple tower base (warm light stone/beige) -->
+          <rect x="126.5" y="19" width="15" height="11.5" fill="#e2d9c6" stroke="#c8b37a" stroke-width="1"/>
+          <rect x="131.2" y="21.2" width="5.6" height="6.8" rx="2.8" fill="#5e5245" stroke="#b99f62" stroke-width="0.8"/>
+          <!-- Steeple roof (kept dark green) -->
+          <path d="M124.5 19.2 L134 9.5 L143.5 19.2 Z" fill="#173627" stroke="#d1ba78" stroke-width="1.1" stroke-linejoin="round"/>
+
+          <!-- Main Church Body (Red Brick matching brand color; roof & steeple kept green) -->
+          <rect x="84" y="54" width="100" height="56" fill="#8a252c" stroke="#cfb876" stroke-width="1.2"/>
+          <g stroke="rgba(245, 224, 178, 0.14)" stroke-width="0.6">
+            <line x1="85" y1="68" x2="183" y2="68"/>
+            <line x1="85" y1="86" x2="183" y2="86"/>
+            <line x1="85" y1="98" x2="183" y2="98"/>
+          </g>
+          <path d="M84 55 L134 27 L184 55 Z" fill="#8a252c" stroke="#cfb876" stroke-width="1.2" stroke-linejoin="round"/>
+          <line x1="84" y1="76" x2="184" y2="76" stroke="rgba(207,184,118,0.62)" stroke-width="0.9"/>
+
+          <!-- Warm Glowing Windows (matching Tottori Church facade) -->
+          <path class="scene-window-glow" d="M122 68 A12 12 0 0 1 146 68 Z" fill="#f7dc94" stroke="#d7c181" stroke-width="1"/>
+          <line x1="134" y1="56" x2="134" y2="68" stroke="#8f7841" stroke-width="0.7"/>
+          <line x1="128" y1="58" x2="128" y2="68" stroke="#8f7841" stroke-width="0.6"/>
+          <line x1="140" y1="58" x2="140" y2="68" stroke="#8f7841" stroke-width="0.6"/>
+
+          <!-- Upper Side Arched Windows (3 left, 3 right) -->
+          <g class="scene-window-glow" fill="#f6d88c" stroke="#d5be7d" stroke-width="0.85">
+            <rect x="92" y="61" width="4.5" height="9.5" rx="2.25"/>
+            <rect x="100" y="61" width="4.5" height="9.5" rx="2.25"/>
+            <rect x="108" y="61" width="4.5" height="9.5" rx="2.25"/>
+            <rect x="155.5" y="61" width="4.5" height="9.5" rx="2.25"/>
+            <rect x="163.5" y="61" width="4.5" height="9.5" rx="2.25"/>
+            <rect x="171.5" y="61" width="4.5" height="9.5" rx="2.25"/>
+          </g>
+
+          <!-- Lower Side Arched Windows -->
+          <g class="scene-window-glow" fill="#f6d88c" stroke="#d5be7d" stroke-width="0.85">
+            <rect x="98" y="83" width="5.5" height="12" rx="2.75"/>
+            <rect x="164.5" y="83" width="5.5" height="12" rx="2.75"/>
+          </g>
+
+          <!-- Center Porch & Warm Entrance -->
+          <rect x="122" y="75" width="24" height="35" rx="2" fill="#721d23" stroke="#d5be7d" stroke-width="1.1"/>
+          <rect class="scene-window-glow" x="126.5" y="83" width="15" height="23" rx="1.2" fill="#f5d382" stroke="#d5be7d" stroke-width="0.9"/>
+          <line x1="134" y1="83" x2="134" y2="106" stroke="#8d763e" stroke-width="0.85"/>
+          <ellipse cx="134" cy="75" rx="14" ry="3.2" fill="#1d4431" stroke="#d5be7d" stroke-width="1"/>
+
+          <!-- Natural 2-Stage Snow on Church Roof, Steeple & Porch -->
+          <g class="scene-snow-thin" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M125 18.8 L134 9.2 L143 18.8" stroke="rgba(148, 174, 198, 0.55)" stroke-width="3.2"/>
+            <path d="M125 18.8 L134 9.2 L143 18.8" stroke="#f8fbff" stroke-width="2.1"/>
+            <path d="M82.5 55 L134 26.6 L185.5 55" stroke="rgba(148, 174, 198, 0.55)" stroke-width="3.8"/>
+            <path d="M82.5 55 L134 26.6 L185.5 55" stroke="#f8fbff" stroke-width="2.6"/>
+            <path d="M122.5 73.6 Q134 71.4 145.5 73.6" stroke="rgba(148, 174, 198, 0.52)" stroke-width="2.6"/>
+            <path d="M122.5 73.6 Q134 71.4 145.5 73.6" stroke="#f8fbff" stroke-width="1.7"/>
+          </g>
+          <g class="scene-snow-thick" fill="#ffffff" stroke="rgba(154, 178, 200, 0.58)" stroke-width="0.82" stroke-linejoin="round">
+            <!-- Steeple roof snow cushion -->
+            <path d="M123.5 19.6 Q128.5 13.8 134 8.2 Q139.5 13.8 144.5 19.6 Q142 21.2 139.5 19.5 Q136.5 15.6 134 12.2 Q131.5 15.6 128.5 19.5 Q126 21.2 123.5 19.6 Z"/>
+            <!-- Main gable roof rounded snow blanket -->
+            <path d="M80 56.2 Q104 41.5 134 25 Q164 41.5 188 56.2 Q185.2 58.6 181.5 56 Q156.5 41.2 134 29.4 Q111.5 41.2 86.5 56 Q82.8 58.6 80 56.2 Z"/>
+            <!-- Porch canopy snow cushion -->
+            <path d="M120.5 74.2 Q127 70.6 134 71.4 Q141 70.6 147.5 74.2 Q144 76 134 75.3 Q124 76 120.5 74.2 Z"/>
+          </g>
+        </svg>
+      `;
+      return scene;
+    }
+
+    const cornerScene = SEASONAL_CHRISTMAS_CONFIG.enableCornerScene
+      ? createChristmasCornerScene()
+      : null;
+
+    if (cornerScene) {
+      document.body.append(cornerScene, canvas, toggleBtn);
+    } else {
+      document.body.append(canvas, toggleBtn);
+    }
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let maxDriftHeight = 24;
+    const binWidth = 4;
+    let snowDrift = [];
+    let flakes = [];
+    let puffParticles = [];
+    let rafId = null;
+    let lastTimestamp = 0;
+    let frameCount = 0;
+    let sceneSnowPile = 0.42;
+
+    function createCrystalSprites() {
+      const spriteSize = 64;
+      const half = spriteSize / 2;
+      const armLength = 22;
+
+      const buildSprite = (variant) => {
+        const sprite = document.createElement("canvas");
+        sprite.width = spriteSize;
+        sprite.height = spriteSize;
+        const sctx = sprite.getContext("2d");
+        if (!sctx) return sprite;
+
+        sctx.translate(half, half);
+        sctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
+        sctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        sctx.lineCap = "round";
+        sctx.lineJoin = "round";
+        sctx.shadowColor = "rgba(92, 120, 148, 0.48)";
+        sctx.shadowBlur = 4;
+
+        for (let arm = 0; arm < 6; arm += 1) {
+          sctx.save();
+          sctx.rotate((arm * Math.PI) / 3);
+
+          // Main spine
+          sctx.lineWidth = variant === 0 ? 2.8 : 2.6;
+          sctx.beginPath();
+          sctx.moveTo(0, 0);
+          sctx.lineTo(0, -armLength);
+          sctx.stroke();
+
+          if (variant === 0) {
+            // Classic 6-point crystal with two chevron branches
+            sctx.lineWidth = 2.3;
+            const b1 = armLength * 0.48;
+            const b2 = armLength * 0.74;
+            const len1 = 6.2;
+            const len2 = 4.4;
+
+            sctx.beginPath();
+            sctx.moveTo(-len1 * 0.72, -(b1 + len1 * 0.72));
+            sctx.lineTo(0, -b1);
+            sctx.lineTo(len1 * 0.72, -(b1 + len1 * 0.72));
+            sctx.moveTo(-len2 * 0.72, -(b2 + len2 * 0.72));
+            sctx.lineTo(0, -b2);
+            sctx.lineTo(len2 * 0.72, -(b2 + len2 * 0.72));
+            sctx.stroke();
+          } else {
+            // Delicate star crystal with tip bead
+            sctx.lineWidth = 2.2;
+            const b = armLength * 0.6;
+            const len = 5.4;
+
+            sctx.beginPath();
+            sctx.moveTo(-len * 0.72, -(b + len * 0.72));
+            sctx.lineTo(0, -b);
+            sctx.lineTo(len * 0.72, -(b + len * 0.72));
+            sctx.stroke();
+
+            sctx.beginPath();
+            sctx.arc(0, -armLength, 1.8, 0, Math.PI * 2);
+            sctx.fill();
+          }
+
+          sctx.restore();
+        }
+
+        if (variant === 0) {
+          // Subtle inner hexagon ring
+          sctx.lineWidth = 2;
+          sctx.beginPath();
+          for (let i = 0; i < 6; i += 1) {
+            const angle = (i * Math.PI) / 3;
+            const px = Math.cos(angle) * 5.2;
+            const py = Math.sin(angle) * 5.2;
+            if (i === 0) sctx.moveTo(px, py);
+            else sctx.lineTo(px, py);
+          }
+          sctx.closePath();
+          sctx.stroke();
+        } else {
+          sctx.beginPath();
+          sctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        return sprite;
+      };
+
+      return [buildSprite(0), buildSprite(1)];
+    }
+
+    const crystalSprites = createCrystalSprites();
+
+    function createFlake(spawnAtTop = false) {
+      const isCrystal = Math.random() < 0.58;
+      if (isCrystal) {
+        const size = 10 + Math.random() * 9;
+        return {
+          isCrystal: true,
+          spriteIndex: Math.random() < 0.55 ? 0 : 1,
+          x: Math.random() * Math.max(width, 1),
+          y: spawnAtTop ? -size - Math.random() * 24 : Math.random() * Math.max(height, 1),
+          size,
+          radius: size * 0.22,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.85,
+          speedY: 25 + size * 1.65 + Math.random() * 14,
+          driftSpeed: (Math.random() - 0.5) * 14,
+          swayAmp: 8 + Math.random() * 15,
+          swayFreq: 0.55 + Math.random() * 0.85,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.58 + Math.random() * 0.34
+        };
+      }
+
+      const radius = 1.3 + Math.random() * 1.7;
+      return {
+        isCrystal: false,
+        x: Math.random() * Math.max(width, 1),
+        y: spawnAtTop ? -radius * 2 - Math.random() * 24 : Math.random() * Math.max(height, 1),
+        radius,
+        speedY: 22 + radius * 11 + Math.random() * 12,
+        driftSpeed: (Math.random() - 0.5) * 12,
+        swayAmp: 6 + Math.random() * 12,
+        swayFreq: 0.6 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.42 + Math.random() * 0.36
+      };
+    }
+
+    function initDriftArray(targetBins) {
+      const next = new Float32Array(targetBins);
+      for (let i = 0; i < targetBins; i += 1) {
+        const ratio = i / Math.max(targetBins - 1, 1);
+        const gentleWave =
+          Math.sin(ratio * Math.PI * 3.4) * 1.4 +
+          Math.cos(ratio * Math.PI * 8.2) * 0.85;
+        next[i] = Math.max(4.5, 7 + gentleWave);
+      }
+      return next;
+    }
+
+    function resizeCanvas() {
+      const prevWidth = width;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      maxDriftHeight = width < 768 ? 22 : 34;
+
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetFlakeCount = width < 768 ? 36 : 66;
+      if (flakes.length === 0) {
+        for (let i = 0; i < targetFlakeCount; i += 1) {
+          flakes.push(createFlake(false));
+        }
+      } else if (flakes.length < targetFlakeCount) {
+        while (flakes.length < targetFlakeCount) {
+          flakes.push(createFlake(false));
+        }
+      } else if (flakes.length > targetFlakeCount) {
+        flakes.length = targetFlakeCount;
+      }
+
+      if (SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation) {
+        const targetBins = Math.max(2, Math.ceil(width / binWidth) + 1);
+        if (snowDrift.length === 0 || prevWidth === 0) {
+          snowDrift = initDriftArray(targetBins);
+        } else {
+          const next = new Float32Array(targetBins);
+          for (let i = 0; i < targetBins; i += 1) {
+            const mapped = Math.min(
+              snowDrift.length - 1,
+              Math.floor((i / targetBins) * snowDrift.length)
+            );
+            next[i] = Math.min(snowDrift[mapped], maxDriftHeight);
+          }
+          snowDrift = next;
+        }
+      }
+    }
+
+    function depositSnow(xPos, radius) {
+      if (!SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation || snowDrift.length === 0) {
+        return;
+      }
+
+      const centerBin = Math.max(
+        0,
+        Math.min(snowDrift.length - 1, Math.round(xPos / binWidth))
+      );
+      const spread = 5;
+      const baseAdd = 0.65 + radius * 0.34;
+
+      for (let offset = -spread; offset <= spread; offset += 1) {
+        const idx = centerBin + offset;
+        if (idx < 0 || idx >= snowDrift.length) continue;
+        const weight = Math.exp(-(offset * offset) / 5.5);
+        snowDrift[idx] = Math.min(maxDriftHeight, snowDrift[idx] + baseAdd * weight);
+      }
+    }
+
+    function spawnSnowPuffs(x, y, vxBase, count) {
+      const clampedCount = Math.min(count, 120 - puffParticles.length);
+      for (let i = 0; i < clampedCount; i += 1) {
+        const life = 0.45 + Math.random() * 0.4;
+        puffParticles.push({
+          x: x + (Math.random() - 0.5) * 26,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: vxBase + (Math.random() - 0.5) * 95,
+          vy: -(38 + Math.random() * 75),
+          radius: 1.5 + Math.random() * 2.3,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    function sweepSnowAt(clientX, clientY, dx = 0, dy = 0, isTap = false) {
+      if (isPaused || !SEASONAL_CHRISTMAS_CONFIG.enableSnowSweep) {
+        return;
+      }
+
+      const speed = Math.hypot(dx, dy);
+
+      // A. Sweep bottom snow drift
+      if (
+        SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation &&
+        snowDrift.length > 0 &&
+        clientY >= height - Math.max(maxDriftHeight + 38, 72)
+      ) {
+        const sweepRadiusPx = width < 768 ? 40 : 36;
+        const binRadius = Math.max(4, Math.round(sweepRadiusPx / binWidth));
+        const centerBin = Math.max(
+          0,
+          Math.min(snowDrift.length - 1, Math.round(clientX / binWidth))
+        );
+        const clearPower = isTap ? 9.5 : Math.min(14, 4.8 + speed * 0.25);
+        let removedTotal = 0;
+
+        for (let offset = -binRadius; offset <= binRadius; offset += 1) {
+          const idx = centerBin + offset;
+          if (idx < 0 || idx >= snowDrift.length) continue;
+          const norm = offset / binRadius;
+          const weight = Math.exp(-(norm * norm) * 2.1);
+          const prev = snowDrift[idx];
+          const next = Math.max(0, prev - clearPower * weight);
+          removedTotal += prev - next;
+          snowDrift[idx] = next;
+        }
+
+        // Push a bit of displaced snow outward in the swipe direction
+        if (removedTotal > 0.6) {
+          const pushDir = Math.abs(dx) >= 2 ? Math.sign(dx) : 1;
+          const ridgeCenter = Math.max(
+            0,
+            Math.min(snowDrift.length - 1, centerBin + pushDir * (binRadius + 2))
+          );
+          const ridgeAdd = Math.min(3.5, removedTotal * 0.14);
+          for (let offset = -3; offset <= 3; offset += 1) {
+            const idx = ridgeCenter + offset;
+            if (idx < 0 || idx >= snowDrift.length) continue;
+            const w = Math.exp(-(offset * offset) / 3.5);
+            snowDrift[idx] = Math.min(maxDriftHeight, snowDrift[idx] + ridgeAdd * w);
+          }
+
+          const puffY = Math.min(height - 5, Math.max(height - maxDriftHeight - 6, clientY));
+          spawnSnowPuffs(
+            clientX,
+            puffY,
+            dx * 3.8,
+            Math.min(10, Math.max(2, Math.ceil(removedTotal * 0.45)))
+          );
+        }
+      }
+
+      // B. Brush snow off the bottom-right miniature church & Christmas tree
+      if (cornerScene && sceneSnowPile > 0.02) {
+        const rect = cornerScene.getBoundingClientRect();
+        const pad = 10;
+        if (
+          clientX >= rect.left - pad &&
+          clientX <= rect.right + pad &&
+          clientY >= rect.top + rect.height * 0.18 &&
+          clientY <= rect.bottom + pad
+        ) {
+          sceneSnowPile = Math.max(0, sceneSnowPile - (isTap ? 0.28 : 0.13));
+          cornerScene.style.setProperty("--snow-pile", sceneSnowPile.toFixed(3));
+          spawnSnowPuffs(clientX, clientY, dx * 3.2, isTap ? 8 : 5);
+        }
+      }
+    }
+
+    function smoothDrift() {
+      if (!SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation || snowDrift.length < 3) {
+        return;
+      }
+
+      for (let i = 1; i < snowDrift.length - 1; i += 1) {
+        snowDrift[i] = snowDrift[i] * 0.72 + (snowDrift[i - 1] + snowDrift[i + 1]) * 0.14;
+      }
+    }
+
+    function drawDrift() {
+      if (!SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation || snowDrift.length < 2) {
+        return;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, height);
+      ctx.lineTo(0, height - snowDrift[0]);
+
+      for (let i = 1; i < snowDrift.length; i += 1) {
+        const x0 = (i - 1) * binWidth;
+        const y0 = height - snowDrift[i - 1];
+        const x1 = i * binWidth;
+        const y1 = height - snowDrift[i];
+        const midX = (x0 + x1) * 0.5;
+        const midY = (y0 + y1) * 0.5;
+        ctx.quadraticCurveTo(x0, y0, midX, midY);
+      }
+
+      const lastIdx = snowDrift.length - 1;
+      ctx.lineTo(width, height - snowDrift[lastIdx]);
+      ctx.lineTo(width, height);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, height - maxDriftHeight, 0, height);
+      grad.addColorStop(0, "rgba(235, 243, 250, 0.94)");
+      grad.addColorStop(0.45, "rgba(248, 251, 255, 0.97)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0.99)");
+      ctx.fillStyle = grad;
+      ctx.shadowColor = "rgba(96, 122, 146, 0.42)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = -2;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = "rgba(154, 178, 200, 0.62)";
+      ctx.lineWidth = 1.15;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame(timestamp) {
+      if (isPaused || document.hidden) {
+        rafId = null;
+        return;
+      }
+
+      if (!lastTimestamp) {
+        lastTimestamp = timestamp;
+      }
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+      frameCount += 1;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const timeSec = timestamp * 0.001;
+
+      for (let i = 0; i < flakes.length; i += 1) {
+        const flake = flakes[i];
+        flake.y += flake.speedY * dt;
+        flake.x +=
+          (flake.driftSpeed + Math.sin(timeSec * flake.swayFreq + flake.phase) * flake.swayAmp) *
+          dt;
+
+        if (flake.x < -16) flake.x = width + 16;
+        if (flake.x > width + 16) flake.x = -16;
+
+        const bin = Math.max(0, Math.min(snowDrift.length - 1, Math.floor(flake.x / binWidth)));
+        const floorY =
+          SEASONAL_CHRISTMAS_CONFIG.enableSnowAccumulation && snowDrift.length
+            ? height - snowDrift[bin]
+            : height;
+
+        if (flake.y >= floorY) {
+          depositSnow(flake.x, flake.radius);
+          if (cornerScene && flake.x > width * 0.62 && sceneSnowPile < 1) {
+            sceneSnowPile = Math.min(1, sceneSnowPile + 0.024);
+          }
+          flakes[i] = createFlake(true);
+          continue;
+        }
+
+        if (flake.isCrystal) {
+          flake.rotation += flake.rotSpeed * dt;
+          const halfSize = flake.size * 0.5;
+          ctx.save();
+          ctx.translate(flake.x, flake.y);
+          ctx.rotate(flake.rotation);
+          ctx.globalAlpha = flake.alpha;
+          ctx.drawImage(
+            crystalSprites[flake.spriteIndex],
+            -halfSize,
+            -halfSize,
+            flake.size,
+            flake.size
+          );
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.shadowColor = "rgba(116, 138, 158, 0.32)";
+          ctx.shadowBlur = 3;
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if (puffParticles.length > 0) {
+        ctx.save();
+        ctx.shadowColor = "rgba(116, 138, 158, 0.34)";
+        ctx.shadowBlur = 3;
+        for (let i = puffParticles.length - 1; i >= 0; i -= 1) {
+          const p = puffParticles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            puffParticles.splice(i, 1);
+            continue;
+          }
+          p.vy += 220 * dt;
+          p.vx *= Math.max(0, 1 - 1.8 * dt);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          const alpha = Math.max(0, (p.life / p.maxLife) * 0.9);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (cornerScene && sceneSnowPile < 1) {
+        sceneSnowPile = Math.min(1, sceneSnowPile + dt * 0.045);
+        if (frameCount % 6 === 0) {
+          cornerScene.style.setProperty("--snow-pile", sceneSnowPile.toFixed(3));
+        }
+      }
+
+      if (frameCount % 8 === 0) {
+        smoothDrift();
+      }
+      drawDrift();
+
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+
+    let starTimeoutId = null;
+    let starHideTimeoutId = null;
+
+    function clearStarTimers() {
+      if (starTimeoutId !== null) {
+        window.clearTimeout(starTimeoutId);
+        starTimeoutId = null;
+      }
+      if (starHideTimeoutId !== null) {
+        window.clearTimeout(starHideTimeoutId);
+        starHideTimeoutId = null;
+      }
+      cornerScene?.classList.remove("is-star-shining");
+    }
+
+    function scheduleBethlehemStar(isInitial = false) {
+      if (!cornerScene || isPaused || document.hidden) {
+        return;
+      }
+
+      clearStarTimers();
+      const delay = isInitial
+        ? 2800 + Math.random() * 2700
+        : 8000 + Math.random() * 11000;
+
+      starTimeoutId = window.setTimeout(() => {
+        if (!cornerScene || isPaused || document.hidden) {
+          return;
+        }
+
+        cornerScene.classList.add("is-star-shining");
+        const shineDuration = 4800 + Math.random() * 2200;
+
+        starHideTimeoutId = window.setTimeout(() => {
+          cornerScene?.classList.remove("is-star-shining");
+          scheduleBethlehemStar(false);
+        }, shineDuration);
+      }, delay);
+    }
+
+    function syncSnowState() {
+      canvas.classList.toggle("is-paused", isPaused);
+      cornerScene?.classList.toggle("is-paused", isPaused);
+      toggleBtn.classList.toggle("is-paused", isPaused);
+      toggleBtn.setAttribute("aria-pressed", String(!isPaused));
+      toggleBtn.setAttribute("aria-label", isPaused ? labels.on : labels.off);
+      toggleBtn.title = isPaused ? labels.on : labels.off;
+
+      if (isPaused) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        clearStarTimers();
+        puffParticles.length = 0;
+        ctx.clearRect(0, 0, width, height);
+      } else if (!document.hidden && rafId === null) {
+        lastTimestamp = 0;
+        rafId = window.requestAnimationFrame(renderFrame);
+        scheduleBethlehemStar(true);
+      }
+    }
+
+    let lastSweepX = null;
+    let lastSweepY = null;
+    let lastSweepTime = 0;
+
+    function handleSweepMove(clientX, clientY) {
+      const now = performance.now();
+      if (now - lastSweepTime < 12) {
+        return;
+      }
+
+      if (lastSweepX === null || lastSweepY === null || now - lastSweepTime > 260) {
+        lastSweepX = clientX;
+        lastSweepY = clientY;
+        lastSweepTime = now;
+        return;
+      }
+
+      const dx = clientX - lastSweepX;
+      const dy = clientY - lastSweepY;
+      if (Math.hypot(dx, dy) < 3) {
+        return;
+      }
+
+      lastSweepX = clientX;
+      lastSweepY = clientY;
+      lastSweepTime = now;
+      sweepSnowAt(clientX, clientY, dx, dy, false);
+    }
+
+    if (SEASONAL_CHRISTMAS_CONFIG.enableSnowSweep) {
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          handleSweepMove(event.clientX, event.clientY);
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        "pointerdown",
+        (event) => {
+          lastSweepX = event.clientX;
+          lastSweepY = event.clientY;
+          lastSweepTime = performance.now();
+          sweepSnowAt(event.clientX, event.clientY, 0, -4, true);
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        "touchmove",
+        (event) => {
+          const touch = event.touches?.[0];
+          if (!touch) return;
+          handleSweepMove(touch.clientX, touch.clientY);
+        },
+        { passive: true }
+      );
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      isPaused = !isPaused;
+      try {
+        window.sessionStorage.setItem(pauseStorageKey, isPaused ? "1" : "0");
+      } catch (error) {
+        // Ignore storage write failures.
+      }
+      syncSnowState();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        clearStarTimers();
+      } else if (!isPaused && rafId === null) {
+        lastTimestamp = 0;
+        rafId = window.requestAnimationFrame(renderFrame);
+        scheduleBethlehemStar(true);
+      }
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    resizeCanvas();
+    syncSnowState();
+  }
+
   initSeasonalPopup();
+  initChristmasSnow();
 });

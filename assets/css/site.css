@@ -2717,6 +2717,548 @@ body.seasonal-popup-open {
   }
 }
 
+/* Seasonal Christmas Theme (controlled via SEASONAL_CHRISTMAS_CONFIG in site.js) */
+.home-banner::after {
+  transition: opacity 0.45s ease;
+}
+
+.home-banner-caption {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.home-banner.is-christmas-slide-active::after {
+  opacity: 0;
+}
+
+.home-banner.is-christmas-slide-active .home-banner-caption {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+.home-banner.is-christmas-slide-active .home-banner-nav {
+  background: rgba(23, 54, 39, 0.56);
+  border-color: rgba(209, 184, 114, 0.45);
+  color: #efe2b8;
+  box-shadow: 0 6px 18px rgba(8, 22, 15, 0.28);
+}
+
+.home-banner.is-christmas-slide-active .home-banner-nav:hover,
+.home-banner.is-christmas-slide-active .home-banner-nav:focus-visible {
+  background: rgba(23, 54, 39, 0.9);
+  border-color: rgba(226, 204, 140, 0.82);
+  color: #fbf4dc;
+}
+
+.home-banner.is-christmas-slide-active .home-banner-dot {
+  background: rgba(239, 226, 184, 0.36);
+  border-color: rgba(209, 184, 114, 0.48);
+  box-shadow: 0 1px 4px rgba(8, 22, 15, 0.35);
+}
+
+.home-banner.is-christmas-slide-active .home-banner-dot:hover {
+  background: rgba(246, 236, 204, 0.78);
+}
+
+.home-banner.is-christmas-slide-active .home-banner-dot.is-active {
+  background: #dec67f;
+  border-color: #dec67f;
+}
+
+.home-banner-slide--christmas {
+  display: grid;
+  place-items: center;
+  background: #173627;
+  overflow: hidden;
+}
+
+.christmas-slide-inner {
+  position: relative;
+  z-index: 2;
+  width: min(1100px, calc(100% - 48px));
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: clamp(18px, 3.4vw, 44px);
+  padding: clamp(22px, 3.6vw, 38px) clamp(12px, 2vw, 24px) clamp(34px, 4.4vw, 48px);
+}
+
+.christmas-slide-artwork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.home-banner .home-banner-slide.home-banner-slide--christmas img,
+.home-banner:hover .home-banner-slide.home-banner-slide--christmas.is-active img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: none;
+  transform: none;
+  transition: none;
+  will-change: auto;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+}
+
+.christmas-slide-verse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-inline: clamp(4px, 1.2vw, 18px);
+}
+
+.christmas-slide-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: min(210px, 68%);
+  color: #cbb574;
+  margin-bottom: clamp(10px, 1.6vw, 16px);
+}
+
+.christmas-slide-ornament--bottom {
+  width: min(140px, 48%);
+  margin-top: clamp(14px, 2vw, 20px);
+  margin-bottom: 0;
+}
+
+.christmas-slide-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(209, 184, 114, 0.72), transparent);
+}
+
+.christmas-slide-ornament-star {
+  display: inline-flex;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.christmas-slide-ornament-star svg {
+  width: 100%;
+  height: 100%;
+}
+
+.christmas-slide-eyebrow {
+  display: block;
+  margin-bottom: clamp(8px, 1.4vw, 14px);
+  color: #cab476;
+  font-family: "Noto Serif JP", Georgia, serif;
+  font-size: clamp(0.68rem, 1.15vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.christmas-slide-quote {
+  margin: 0;
+}
+
+.christmas-slide-quote p {
+  margin: 0;
+  color: #f3e8ca;
+  font-family: "Noto Serif JP", Georgia, serif;
+  font-size: clamp(0.96rem, 1.56vw, 1.32rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.85;
+  text-wrap: balance;
+  text-shadow: 0 2px 14px rgba(8, 22, 15, 0.35);
+}
+
+html[lang="ko"] .christmas-slide-quote p {
+  font-family: "Noto Serif KR", "Noto Serif JP", Georgia, serif;
+  font-size: clamp(0.95rem, 1.48vw, 1.24rem);
+  letter-spacing: 0.01em;
+}
+
+html[lang="en"] .christmas-slide-quote p {
+  font-size: clamp(0.96rem, 1.65vw, 1.3rem);
+  letter-spacing: 0.02em;
+  line-height: 1.72;
+}
+
+.christmas-slide-quote cite {
+  display: block;
+  margin-top: clamp(10px, 1.6vw, 16px);
+  color: #d2be85;
+  font-family: "Noto Serif JP", Georgia, serif;
+  font-size: clamp(0.76rem, 1.2vw, 0.88rem);
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+html[lang="ko"] .christmas-slide-quote cite {
+  font-family: "Noto Serif KR", "Noto Serif JP", Georgia, serif;
+  letter-spacing: 0.02em;
+}
+
+.christmas-slide-star {
+  position: absolute;
+  z-index: 1;
+  color: #d5bf7d;
+  pointer-events: none;
+  animation: christmasStarTwinkle 5.5s ease-in-out infinite;
+}
+
+.christmas-slide-star svg {
+  width: 100%;
+  height: 100%;
+}
+
+.christmas-slide-star--1 {
+  top: 14%;
+  right: 9%;
+  width: 12px;
+  height: 12px;
+  animation-delay: 0s;
+}
+
+.christmas-slide-star--2 {
+  top: 26%;
+  left: 5%;
+  width: 9px;
+  height: 9px;
+  animation-delay: 1.4s;
+}
+
+.christmas-slide-star--3 {
+  bottom: 22%;
+  right: 6%;
+  width: 10px;
+  height: 10px;
+  animation-delay: 2.8s;
+}
+
+.christmas-slide-star--4 {
+  bottom: 18%;
+  left: 52%;
+  width: 8px;
+  height: 8px;
+  animation-delay: 4.1s;
+}
+
+@keyframes christmasStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.08);
+  }
+}
+
+html.theme-christmas-accents .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(23, 54, 39, 0.16) 0%,
+    rgba(196, 169, 98, 0.62) 28%,
+    rgba(138, 37, 44, 0.56) 50%,
+    rgba(196, 169, 98, 0.62) 72%,
+    rgba(23, 54, 39, 0.16) 100%
+  );
+}
+
+html.theme-christmas-accents .home-scripture {
+  border-block-color: rgba(196, 169, 98, 0.38);
+}
+
+html.theme-christmas-accents .home-scripture-inner {
+  position: relative;
+}
+
+html.theme-christmas-accents .home-scripture-inner::before {
+  content: "✦";
+  display: block;
+  margin-bottom: 6px;
+  color: #b4964c;
+  font-size: 0.72rem;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.christmas-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.christmas-snow-canvas.is-paused {
+  opacity: 0;
+}
+
+.christmas-corner-scene {
+  position: fixed;
+  right: 18px;
+  bottom: 0;
+  z-index: 59;
+  width: 148px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 10px rgba(15, 34, 24, 0.16));
+  transition: opacity 280ms ease;
+}
+
+.christmas-corner-scene.is-paused {
+  opacity: 0;
+}
+
+.christmas-corner-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.christmas-corner-scene .scene-snow-thin {
+  opacity: clamp(0, calc(var(--snow-pile, 0.42) * 1.9), 1);
+  transition: opacity 0.35s ease-out;
+}
+
+.christmas-corner-scene .scene-snow-thick {
+  opacity: clamp(0, calc((var(--snow-pile, 0.42) - 0.32) * 1.48), 1);
+  transition: opacity 0.45s ease-out;
+}
+
+.christmas-corner-scene .scene-window-glow {
+  animation: christmasGlowPulse 4.5s ease-in-out infinite;
+}
+
+.christmas-corner-scene .scene-tree-light--g1 {
+  animation: christmasTwinkle 2s ease-in-out 0s infinite;
+}
+
+.christmas-corner-scene .scene-tree-light--g2 {
+  animation: christmasTwinkle 2.6s ease-in-out 0.7s infinite;
+}
+
+.christmas-corner-scene .scene-tree-light--g3 {
+  animation: christmasTwinkle 2.3s ease-in-out 1.3s infinite;
+}
+
+.christmas-corner-scene .scene-tree-light--g4 {
+  animation: christmasTwinkle 3.1s ease-in-out 1.9s infinite;
+}
+
+.christmas-corner-scene .scene-tree-light-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmasHaloPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes christmasGlowPulse {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes christmasTwinkle {
+  0%,
+  100% {
+    opacity: 0.34;
+    filter: brightness(0.9);
+  }
+  45%,
+  55% {
+    opacity: 1;
+    filter: brightness(1.22);
+  }
+}
+
+@keyframes christmasHaloPulse {
+  0%,
+  100% {
+    transform: scale(0.84);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+.christmas-corner-scene .scene-bethlehem-star {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.72);
+  filter: drop-shadow(0 0 6px rgba(242, 204, 102, 0.72));
+  transition: opacity 1.35s ease, transform 1.35s ease;
+}
+
+.christmas-corner-scene.is-star-shining .scene-bethlehem-star {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.christmas-corner-scene.is-star-shining .scene-bethlehem-star-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bethlehemStarShimmer 2.6s ease-in-out infinite;
+}
+
+@keyframes bethlehemStarShimmer {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+.christmas-snow-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid rgba(196, 169, 98, 0.52);
+  border-radius: 999px;
+  background: rgba(252, 251, 249, 0.9);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(28, 26, 25, 0.12);
+  color: #173627;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.christmas-snow-toggle:hover,
+.christmas-snow-toggle:focus-visible {
+  background: #fff;
+  border-color: #173627;
+  transform: translateY(-1px);
+}
+
+.christmas-snow-toggle:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.christmas-snow-toggle.is-paused {
+  color: var(--brand-muted);
+  border-color: rgba(209, 202, 198, 0.75);
+  opacity: 0.82;
+}
+
+.christmas-snow-toggle svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  html.theme-christmas .home-banner {
+    height: clamp(380px, 98vw, 470px);
+  }
+
+  .christmas-slide-inner {
+    width: calc(100% - 24px);
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 10px;
+    padding: 18px 16px 36px;
+  }
+
+  .christmas-slide-artwork {
+    height: auto;
+  }
+
+  .home-banner .home-banner-slide.home-banner-slide--christmas img,
+  .home-banner:hover .home-banner-slide.home-banner-slide--christmas.is-active img {
+    max-height: clamp(165px, 44vw, 220px);
+  }
+
+  .christmas-slide-ornament {
+    width: min(150px, 55%);
+    margin-bottom: 6px;
+  }
+
+  .christmas-slide-ornament--bottom {
+    width: min(100px, 38%);
+    margin-top: 8px;
+  }
+
+  .christmas-slide-eyebrow {
+    font-size: 0.64rem;
+    margin-bottom: 5px;
+  }
+
+  .christmas-slide-quote p,
+  html[lang="ko"] .christmas-slide-quote p {
+    font-size: clamp(0.88rem, 3.6vw, 1.04rem);
+    line-height: 1.66;
+  }
+
+  html[lang="en"] .christmas-slide-quote p {
+    font-size: clamp(0.86rem, 3.4vw, 1rem);
+    line-height: 1.56;
+  }
+
+  .christmas-slide-quote cite {
+    margin-top: 6px;
+    font-size: 0.72rem;
+  }
+
+  .christmas-slide-star--4 {
+    display: none;
+  }
+
+  .christmas-snow-toggle {
+    left: 10px;
+    bottom: 12px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .christmas-corner-scene {
+    right: 14px;
+    width: 132px;
+  }
+}
+
+@media (max-width: 560px) {
+  .christmas-corner-scene {
+    right: 8px;
+    width: 102px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
