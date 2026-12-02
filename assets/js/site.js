@@ -16,6 +16,7 @@ const SEASONAL_CHRISTMAS_CONFIG = {
   enableSnowfall: true,
   enableSnowAccumulation: true,
   enableSnowSweep: true,
+  enableSnowman: true,
   enableCornerScene: true,
   enableCsSantaSleigh: true,
   enableSubtleAccents: true
@@ -1190,6 +1191,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let snowDrift = [];
     let flakes = [];
     let puffParticles = [];
+    let snowmen = [];
+    let pendingSnowmanPile = { x: null, amount: 0, lastAt: 0 };
+    let sparkleParticles = [];
+    let lastDissolveAt = 0;
     let rafId = null;
     let lastTimestamp = 0;
     let frameCount = 0;
@@ -1378,6 +1383,17 @@ document.addEventListener("DOMContentLoaded", () => {
           snowDrift = next;
         }
       }
+
+      if (snowmen.length > 0) {
+        const minX = 32;
+        const maxX = Math.max(minX + 10, width - (width < 768 ? 128 : 185));
+        const baseScale = width < 768 ? 0.78 : 1;
+        snowmen.forEach((snowman) => {
+          const clampedX = Math.max(minX, Math.min(maxX, snowman.xRatio * width));
+          snowman.x = clampedX;
+          snowman.scale = baseScale * snowman.sizeFactor;
+        });
+      }
     }
 
     function depositSnow(xPos, radius) {
@@ -1416,12 +1432,177 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    function spawnGoldSparkles(x, y, count) {
+      const clampedCount = Math.min(count, 40 - sparkleParticles.length);
+      for (let i = 0; i < clampedCount; i += 1) {
+        const life = 0.55 + Math.random() * 0.45;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 28 + Math.random() * 52;
+        sparkleParticles.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 26,
+          size: 3 + Math.random() * 2.8,
+          rotation: Math.random() * Math.PI,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    function getSnowmanSafeX(rawX) {
+      const minX = 32;
+      const maxX = Math.max(minX + 10, width - (width < 768 ? 128 : 185));
+      return Math.max(minX, Math.min(maxX, rawX));
+    }
+
+    function collectSnowForSnowman(clientX, removedTotal, dx) {
+      if (!SEASONAL_CHRISTMAS_CONFIG.enableSnowman) {
+        return;
+      }
+
+      const now = performance.now();
+      if (now - lastDissolveAt < 1200) {
+        return;
+      }
+
+      const safeX = getSnowmanSafeX(clientX);
+      const maxSnowmen = width < 768 ? 2 : 4;
+      const baseY = height - 4;
+
+      let nearestIncomplete = null;
+      let nearestDist = Infinity;
+      for (let i = 0; i < snowmen.length; i += 1) {
+        const s = snowmen[i];
+        if (s.stage >= 3) continue;
+        const dist = Math.abs(s.x - safeX);
+        if (dist <= 82 && dist < nearestDist) {
+          nearestIncomplete = s;
+          nearestDist = dist;
+        }
+      }
+
+      if (nearestIncomplete) {
+        nearestIncomplete.progress = Math.min(
+          100,
+          nearestIncomplete.progress + removedTotal * 2.2
+        );
+        const nextStage =
+          nearestIncomplete.progress >= 80
+            ? 3
+            : nearestIncomplete.progress >= 48
+              ? 2
+              : 1;
+
+        if (nextStage > nearestIncomplete.stage) {
+          nearestIncomplete.stage = nextStage;
+          nearestIncomplete.popTimer = 1;
+          spawnSnowPuffs(
+            nearestIncomplete.x,
+            baseY - nextStage * 9 * nearestIncomplete.scale,
+            (Math.random() - 0.5) * 32,
+            8
+          );
+          if (nextStage === 3) {
+            spawnGoldSparkles(
+              nearestIncomplete.x,
+              baseY - 28 * nearestIncomplete.scale,
+              8
+            );
+          }
+        }
+        return;
+      }
+
+      if (snowmen.length >= maxSnowmen) {
+        return;
+      }
+
+      for (let i = 0; i < snowmen.length; i += 1) {
+        if (Math.abs(snowmen[i].x - safeX) < 68) {
+          return;
+        }
+      }
+
+      const nowCheck = performance.now();
+      if (
+        pendingSnowmanPile.x === null ||
+        Math.abs(pendingSnowmanPile.x - safeX) > 76 ||
+        nowCheck - pendingSnowmanPile.lastAt > 8000
+      ) {
+        pendingSnowmanPile = { x: safeX, amount: removedTotal * 2.2, lastAt: nowCheck };
+      } else {
+        pendingSnowmanPile.x = pendingSnowmanPile.x * 0.6 + safeX * 0.4;
+        pendingSnowmanPile.amount += removedTotal * 2.2;
+        pendingSnowmanPile.lastAt = nowCheck;
+      }
+
+      if (pendingSnowmanPile.amount >= 18) {
+        const spawnX = getSnowmanSafeX(pendingSnowmanPile.x);
+        const sizeFactor = 0.94 + Math.random() * 0.12;
+        const baseScale = width < 768 ? 0.78 : 1;
+        snowmen.push({
+          x: spawnX,
+          xRatio: spawnX / Math.max(width, 1),
+          progress: pendingSnowmanPile.amount,
+          stage: 1,
+          sizeFactor,
+          scale: baseScale * sizeFactor,
+          variant: snowmen.length % 2,
+          popTimer: 1,
+          wobbleAngle: 0,
+          wobbleVel: 0,
+          lastNudgeAt: 0,
+          nudgeCount: 0,
+          maxNudges: 3 + Math.floor(Math.random() * 3),
+          melting: false,
+          meltProgress: 0
+        });
+        pendingSnowmanPile = { x: null, amount: 0, lastAt: 0 };
+        spawnSnowPuffs(spawnX, height - 10, dx * 2, 7);
+      }
+    }
+
     function sweepSnowAt(clientX, clientY, dx = 0, dy = 0, isTap = false) {
       if (isPaused || !SEASONAL_CHRISTMAS_CONFIG.enableSnowSweep) {
         return;
       }
 
       const speed = Math.hypot(dx, dy);
+
+      // Nudge completed snowmen; dissolve back into snow after 3–5 interactions
+      if (SEASONAL_CHRISTMAS_CONFIG.enableSnowman && snowmen.length > 0 && clientY >= height - 64) {
+        const now = performance.now();
+        const cooldown = isTap ? 260 : 450;
+        for (let i = 0; i < snowmen.length; i += 1) {
+          const s = snowmen[i];
+          if (
+            s.stage === 3 &&
+            !s.melting &&
+            Math.abs(clientX - s.x) <= 24 * s.scale &&
+            clientY >= height - 58 * s.scale &&
+            now - s.lastNudgeAt > cooldown
+          ) {
+            s.nudgeCount += 1;
+            s.lastNudgeAt = now;
+            if (s.nudgeCount < s.maxNudges) {
+              const dir = Math.abs(dx) >= 1 ? Math.sign(dx) : Math.random() < 0.5 ? -1 : 1;
+              s.wobbleVel += dir * (3.2 + s.nudgeCount * 0.45);
+              spawnGoldSparkles(s.x, height - 32 * s.scale, 3);
+            } else {
+              s.melting = true;
+              s.meltProgress = 0;
+              lastDissolveAt = now;
+              spawnSnowPuffs(s.x, height - 22 * s.scale, (Math.random() - 0.5) * 40, 16);
+              spawnGoldSparkles(s.x, height - 28 * s.scale, 5);
+              depositSnow(s.x, 4.5);
+              depositSnow(s.x - 10, 3.2);
+              depositSnow(s.x + 10, 3.2);
+            }
+          }
+        }
+      }
 
       // A. Sweep bottom snow drift
       if (
@@ -1471,6 +1652,10 @@ document.addEventListener("DOMContentLoaded", () => {
             dx * 3.8,
             Math.min(10, Math.max(2, Math.ceil(removedTotal * 0.45)))
           );
+        }
+
+        if (removedTotal > 0.4) {
+          collectSnowForSnowman(clientX, removedTotal, dx);
         }
       }
 
@@ -1541,6 +1726,217 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.strokeStyle = "rgba(154, 178, 200, 0.62)";
       ctx.lineWidth = 1.15;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSnowmen(dt) {
+      if (!SEASONAL_CHRISTMAS_CONFIG.enableSnowman || snowmen.length === 0) {
+        return;
+      }
+
+      for (let i = snowmen.length - 1; i >= 0; i -= 1) {
+        const s = snowmen[i];
+        if (s.melting) {
+          s.meltProgress += dt * 2.6;
+          if (s.meltProgress >= 1) {
+            snowmen.splice(i, 1);
+            continue;
+          }
+        }
+
+        if (s.popTimer > 0) {
+          s.popTimer = Math.max(0, s.popTimer - dt * 2.4);
+        }
+
+        const springK = 38;
+        const damping = 5.5;
+        s.wobbleVel += (-springK * s.wobbleAngle - damping * s.wobbleVel) * dt;
+        s.wobbleAngle += s.wobbleVel * dt;
+
+        const sc = s.scale;
+        const popOffset = Math.sin(s.popTimer * Math.PI) * 0.14;
+        let scaleY = 1 + popOffset;
+        let scaleX = 1 - popOffset * 0.6;
+        let meltAlpha = 1;
+
+        if (s.melting) {
+          meltAlpha = Math.max(0, 1 - s.meltProgress);
+          scaleY *= Math.max(0.15, 1 - s.meltProgress * 0.85);
+          scaleX *= 1 + s.meltProgress * 0.35;
+        }
+
+        const bin = Math.max(0, Math.min(snowDrift.length - 1, Math.floor(s.x / binWidth)));
+        const driftHeight = snowDrift.length ? snowDrift[bin] : 6;
+        const baseY = height - Math.min(9, driftHeight * 0.35);
+
+        const r1 = 12 * sc;
+        const cy1 = -r1 * 0.85;
+        const r2 = 8.4 * sc;
+        const cy2 = cy1 - r1 * 0.78 - r2 * 0.76;
+
+        const scarfColor = s.variant === 0 ? "#8a252c" : "#1d4431";
+        const hatColor = s.variant === 0 ? "#1d4431" : "#8a252c";
+
+        ctx.save();
+        ctx.globalAlpha = meltAlpha;
+        ctx.translate(s.x, baseY);
+        ctx.rotate(s.wobbleAngle);
+        ctx.scale(scaleX, scaleY);
+
+        const drawSnowBall = (cy, r) => {
+          ctx.save();
+          ctx.shadowColor = "rgba(86, 112, 138, 0.3)";
+          ctx.shadowBlur = 5;
+          ctx.shadowOffsetY = 1;
+          const grad = ctx.createRadialGradient(-r * 0.3, cy - r * 0.32, r * 0.12, 0, cy, r);
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.74, "#f4f8fc");
+          grad.addColorStop(1, "#e2ecf5");
+          ctx.beginPath();
+          ctx.arc(0, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = "rgba(138, 162, 186, 0.68)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Stage 1+: Lower body snowball
+        drawSnowBall(cy1, r1);
+
+        if (s.stage >= 2) {
+          // Twig arms behind upper body
+          ctx.save();
+          ctx.strokeStyle = "#6b4c38";
+          ctx.lineWidth = 1.6 * sc;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-r1 * 0.76, cy1 - r1 * 0.25);
+          ctx.lineTo(-r1 * 1.5, cy1 - r1 * 0.85);
+          ctx.moveTo(-r1 * 1.24, cy1 - r1 * 0.64);
+          ctx.lineTo(-r1 * 1.44, cy1 - r1 * 1.04);
+          ctx.moveTo(r1 * 0.76, cy1 - r1 * 0.25);
+          ctx.lineTo(r1 * 1.5, cy1 - r1 * 0.85);
+          ctx.moveTo(r1 * 1.24, cy1 - r1 * 0.64);
+          ctx.lineTo(r1 * 1.44, cy1 - r1 * 1.04);
+          ctx.stroke();
+          ctx.restore();
+
+          // Upper head snowball
+          drawSnowBall(cy2, r2);
+        }
+
+        if (s.stage >= 3) {
+          // Scarf around neck + tail
+          const neckY = cy2 + r2 * 0.76;
+          ctx.save();
+          ctx.fillStyle = scarfColor;
+          ctx.strokeStyle = "#d8c27d";
+          ctx.lineWidth = 0.65 * sc;
+          ctx.beginPath();
+          ctx.roundRect(-r2 * 0.92, neckY - 2 * sc, r2 * 1.84, 4.3 * sc, 2 * sc);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.roundRect(r2 * 0.2, neckY + 1.2 * sc, 3.8 * sc, 8.6 * sc, 1.5 * sc);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Coat buttons
+          ctx.fillStyle = "#2e2b2a";
+          ctx.beginPath();
+          ctx.arc(0, cy1 - r1 * 0.14, 1.35 * sc, 0, Math.PI * 2);
+          ctx.arc(0, cy1 + r1 * 0.28, 1.35 * sc, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Eyes
+          ctx.fillStyle = "#2e2b2a";
+          ctx.beginPath();
+          ctx.arc(-2.6 * sc, cy2 - 1.6 * sc, 1.05 * sc, 0, Math.PI * 2);
+          ctx.arc(2.6 * sc, cy2 - 1.6 * sc, 1.05 * sc, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Carrot nose
+          ctx.fillStyle = "#e67e22";
+          ctx.beginPath();
+          ctx.moveTo(0.2 * sc, cy2 + 0.1 * sc);
+          ctx.lineTo(6.4 * sc, cy2 + 1.1 * sc);
+          ctx.lineTo(0.2 * sc, cy2 + 2.1 * sc);
+          ctx.closePath();
+          ctx.fill();
+
+          // Classic Top Hat with gold ribbon band
+          const hatBottomY = cy2 - r2 * 0.78;
+          ctx.save();
+          ctx.fillStyle = hatColor;
+          ctx.strokeStyle = "rgba(28, 26, 25, 0.35)";
+          ctx.lineWidth = 0.6 * sc;
+          // Hat brim
+          ctx.beginPath();
+          ctx.roundRect(-r2 * 0.96, hatBottomY - 1.6 * sc, r2 * 1.92, 2.3 * sc, 1 * sc);
+          ctx.fill();
+          ctx.stroke();
+          // Hat crown
+          ctx.beginPath();
+          ctx.roundRect(-r2 * 0.64, hatBottomY - 9.4 * sc, r2 * 1.28, 8.2 * sc, 1.4 * sc);
+          ctx.fill();
+          ctx.stroke();
+          // Gold ribbon
+          ctx.fillStyle = "#d8c27d";
+          ctx.fillRect(-r2 * 0.62, hatBottomY - 3.6 * sc, r2 * 1.24, 1.8 * sc);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawSparkles(dt) {
+      if (sparkleParticles.length === 0) {
+        return;
+      }
+
+      ctx.save();
+      for (let i = sparkleParticles.length - 1; i >= 0; i -= 1) {
+        const p = sparkleParticles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          sparkleParticles.splice(i, 1);
+          continue;
+        }
+        p.vy += 85 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rotation += dt * 2.5;
+        const alpha = Math.max(0, p.life / p.maxLife);
+        const r = p.size * (0.6 + 0.4 * alpha);
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#f2ce72";
+        ctx.strokeStyle = "#b99038";
+        ctx.lineWidth = 0.45;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.lineTo(r * 0.28, -r * 0.28);
+        ctx.lineTo(r, 0);
+        ctx.lineTo(r * 0.28, r * 0.28);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-r * 0.28, r * 0.28);
+        ctx.lineTo(-r, 0);
+        ctx.lineTo(-r * 0.28, -r * 0.28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.restore();
     }
 
@@ -1647,6 +2043,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (frameCount % 8 === 0) {
         smoothDrift();
       }
+      drawSnowmen(dt);
+      drawSparkles(dt);
       drawDrift();
 
       rafId = window.requestAnimationFrame(renderFrame);
@@ -1860,6 +2258,7 @@ document.addEventListener("DOMContentLoaded", () => {
         clearStarTimers();
         santaController?.sync();
         puffParticles.length = 0;
+        sparkleParticles.length = 0;
         ctx.clearRect(0, 0, width, height);
       } else if (!document.hidden && rafId === null) {
         lastTimestamp = 0;
