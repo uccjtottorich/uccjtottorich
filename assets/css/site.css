@@ -2319,10 +2319,6 @@ body.facility-lightbox-open {
   height: 60px;
 }
 
-.related-organization-logo--kodomo {
-  height: 64px;
-}
-
 .site-footer {
   background: var(--brand-dark);
   color: #efece5;
@@ -2541,10 +2537,6 @@ body.facility-lightbox-open {
     width: min(230px, calc(100% - 12px));
     height: 54px;
   }
-
-  .related-organization-logo--kodomo {
-    height: 58px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -2630,10 +2622,6 @@ body.facility-lightbox-open {
 
   .related-organization-logo--district {
     height: 54px;
-  }
-
-  .related-organization-logo--kodomo {
-    height: 58px;
   }
 
   .related-organization-link:nth-child(n + 2)::before {
