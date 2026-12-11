@@ -1,4 +1,11 @@
 .env
 .env.*
 !.env.example
-rental/.DS_Store
+.DS_Store
+**/.DS_Store
+video/render.py
+video/generate_audio.py
+video/scene.html
+video/soundtrack.wav
+video/tottori-church-intro-ja-9x16.mp4
+/advent-typography-30s
